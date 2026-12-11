@@ -1,9 +1,17 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the paper below."
+message: "This software accompanies the paper below; please cite the paper."
 title: "subthz-availability: availability-constrained link design simulator for fixed sub-THz backhaul"
 authors:
   - family-names: Elnashar
     given-names: Ayman
+  - family-names: Shehata
+    given-names: Mohamed
+  - family-names: Alhaj
+    given-names: Mohammed
+  - family-names: Muhaidat
+    given-names: Sami
+  - family-names: Uysal
+    given-names: Murat
 repository-code: "https://github.com/ayelnashar/subthz-availability"
 version: 1.0.0
 date-released: 2026-12-11
