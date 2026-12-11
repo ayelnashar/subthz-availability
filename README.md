@@ -1,0 +1,68 @@
+# subthz-availability
+
+This repository holds the simulator, stored results and figure scripts for:
+
+A. Elnashar, M. Shehata, M. Alhaj, S. Muhaidat and M. Uysal, "Availability-Constrained Link Design for Fixed Sub-THz Backhaul: Joint Effects of Blockage, Misalignment, and Atmospheric Attenuation," submitted to *IEEE Open Journal of the Communications Society*.
+
+The engine is a composite time-series availability model for fixed point-to-point links at 140, 220 and 300 GHz. It puts three impairments on one clock:
+
+- renewal blockage with finite event depth;
+- fast jitter and correlated tower sway on a uniform linear array;
+- ITU-R P.676 gaseous attenuation, plus P.838-3 rain on a synthetic rain process calibrated to the site 0.01% rate.
+
+Independent-loss availability is computed by numerical stationary convolution and checked by rain-stratified Monte-Carlo simulation.
+
+All inputs are the stated scenario assumptions of the paper; no measured link data are included.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `notebook/P1_Availability_Simulator.ipynb` | Self-contained notebook (engine, validation, every figure and table, appendices). `QUICK = True` gives a reduced smoke-test run. |
+| `simulator/subthz_composite.py` | Engine: link budget, ITU-R P.676 / P.838 / P.530 / P.837 terms, blockage, sway, rain and wind processes, validation checks (`__main__`) |
+| `simulator/figs_v7.py` | Figs. 1–3 and 6–10, Table 5 |
+| `simulator/fig45_v4.py` | Fig. 4 (paired wind-coupling experiment) and Fig. 5 (diversity) |
+| `simulator/fig11_v7.py` | Fig. 11 (closed-form BER vs bit-level Monte-Carlo) |
+| `simulator/verify_misalignment.py`, `simulator/regime.py` | Section IV-I checks: exact captured fraction and aperture regime |
+| `results/` | Stored full-run outputs used in the paper: `numbers_v8.json`, `numbers_fig45.json`, appendix JSON files, per-figure CSVs, `table_depth_sensitivity.csv`, run log `full_run_v8.log` |
+| `scripts/figs_ojcoms.py` | Redraws the 11 journal figures from `results/` at column width |
+| `figures/` | Journal figures (PNG 600 dpi and vector PDF) |
+
+## Running
+
+```bash
+pip install -r requirements.txt
+
+# journal figures from the stored results (about one minute)
+python3 scripts/figs_ojcoms.py results simulator figures
+
+# full recomputation (long; the Fig. 4 coupling cell dominates)
+cd simulator
+python3 subthz_composite.py          # validation checks
+python3 figs_v7.py ../out
+python3 fig45_v4.py ../out
+python3 fig11_v7.py ../out
+```
+
+Or run `notebook/P1_Availability_Simulator.ipynb` top to bottom. The notebook is stored without outputs. The numbers in the paper come from the run recorded in `results/full_run_v8.log`.
+
+Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
+
+## Mapping to the paper
+
+| Paper item | Source |
+|---|---|
+| Figs. 1–2, Table 4 | `numbers_v8.json` (`fig1`, `fig2`, `peak_avail`), `fig_p1a_*.csv`, `fig_p1b_*.csv` |
+| Fig. 3 | `fig_p1c_*.csv`, `numbers_v8.json` (`fig3_*`) |
+| Fig. 4 | `numbers_fig45.json` (`fig4`), `fig_p1d_coupling.csv` |
+| Fig. 5 | `numbers_fig45.json` (`fig5_*`) |
+| Fig. 6 | `fig_p1f_*.csv`, `numbers_v8.json` (`fig6`) |
+| Fig. 7 | `fig_p1g_throughput.csv`, `numbers_v8.json` (`fig7`) |
+| Fig. 8 | `fig_p1h_dust.csv`, `numbers_v8.json` (`fig8_crossover_visibility_m_300GHz_humid`) |
+| Fig. 9 | `fig_p1i_*.csv`, `numbers_v8.json` (`fig9`) |
+| Fig. 10 | `fig_p1j_blocksens.csv`, `numbers_v8.json` (`fig10`, `fig10_mc`) |
+| Table 5 | `table_depth_sensitivity.csv`, `numbers_v8.json` (`depth_sensitivity`) |
+| Fig. 11 | `fig_p1k_ber.csv` |
+| Section IV-I checks | `misalignment_verification.json`, `aperture_regime.json` |
+| Section VI near-field check | `nearfield_sensitivity.json` |
+| Section III-H validation | `full_run_v8.log` |

@@ -1,0 +1,5 @@
+availability_tier,140 GHz outer,220 GHz outer,300 GHz outer,140 GHz inner,220 GHz inner,300 GHz inner
+99%,2154,1164,710,,,33
+99.5%,1584,922,598,30,40,44
+99.9%,761,443,291,53,57,60
+99.99%,170,101,,71,82,

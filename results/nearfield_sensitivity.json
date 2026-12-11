@@ -1,0 +1,27 @@
+{
+ "140 GHz": {
+  "avail_30m_sphere_pct": 99.99827530597865,
+  "avail_30m_plane_pct": 99.49537719449089,
+  "crossings_9999_m": [
+   169.7
+  ],
+  "max_pct": 99.9985389463938,
+  "d_at_max": 57
+ },
+ "220 GHz": {
+  "avail_30m_sphere_pct": 99.99497260340465,
+  "avail_30m_plane_pct": 99.19749477717805,
+  "crossings_9999_m": [
+   101.0
+  ],
+  "max_pct": 99.99497260340465,
+  "d_at_max": 30
+ },
+ "300 GHz": {
+  "avail_30m_sphere_pct": 99.98936768634707,
+  "avail_30m_plane_pct": 98.88341093887261,
+  "crossings_9999_m": [],
+  "max_pct": 99.98936768634707,
+  "d_at_max": 30
+ }
+}
