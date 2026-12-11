@@ -1,0 +1,169 @@
+================================================================
+VALIDATION — composite engine sanity limits
+================================================================
+
+[A] impairments OFF: static SNR =  24.17 dB, req = 12 dB -> margin > 0, availability = 1.000  (expect 1.0)
+[B] blockage renewal: measured blocked fraction = 0.0746, analytic p_block = 0.0741  (match => renewal is correct)
+[C] gas-only base SNR from engine = 24.1740 dB, from LinkBudget at the site T, RH = 24.1740 dB  (identical => physics reused)
+
+[D] RAIN ANCHORING — model 0.01% rate vs ITU-R P.837 R0.01:
+    Dubai (arid)         model   19.7 mm/h  |  ITU   19.8 mm/h  |  err -0.4%
+    Kuala Lumpur (trop)  model   99.9 mm/h  |  ITU   99.3 mm/h  |  err +0.6%
+    Frankfurt (temp)     model   28.1 mm/h  |  ITU   28.0 mm/h  |  err +0.3%
+
+================================================================
+INTERACTION TEST — is joint outage > sum of marginals?
+================================================================
+  outage | blockage only     : 4.1967e-02
+  outage | misalignment only : 0.0000e+00
+  outage | rain only         : 0.0000e+00
+  outage | SUM of marginals  : 4.1967e-02
+  outage | JOINT (coupled)   : 4.1992e-02
+  joint / sum ratio          : 1.001
+  (ratio != 1 => impairments interact; this is the Proposal-1 claim)
+
+================================================================
+DESIGN OUTPUT — required fade margin vs availability tier
+================================================================
+  availability  99.000%  ->  required fade margin ~  22.9 dB
+  availability  99.900%  ->  required fade margin ~  23.3 dB
+  availability  99.990%  ->  required fade margin ~  23.7 dB
+
+Engine OK.
+[i]  static SNR  24.17 dB, req 12 dB -> availability 1.000
+[ii] blocked fraction 0.0746 vs analytic 0.0741
+[iii] engine 24.1740 dB vs LinkBudget 24.1740 dB
+[iv] Dubai (arid)         model   19.7 vs ITU   19.8 mm/h (-0.4%)
+[iv] Kuala Lumpur (trop)  model   99.9 vs ITU   99.3 mm/h (+0.6%)
+[iv] Frankfurt (temp)     model   28.1 vs ITU   28.0 mm/h (+0.3%)
+[v]  KL 300 GHz 700 m: convolution 99.066% vs stratified MC 99.062%
+[vi] P.676 Annex 1: [0.923189, 2.486814, 5.247089] reference [0.923189, 2.486814, 5.247089]
+ALL VALIDATIONS PASSED
+[  24.2s] peak single-link availability (d, %) {'140 GHz Dubai (arid)': [90, 99.99493807595182], '220 GHz Dubai (arid)': [89, 99.99083456454521], '300 GHz Dubai (arid)': [87, 99.98524372872042], '300 GHz Kuala Lumpur (trop)': [87, 99.98426732734622], '300 GHz Frankfurt (temp)': [88, 99.98630978248273]}
+[  85.0s] fig1 lower roots {'140 GHz': [None, 30, 53, 71], '220 GHz': [None, 40, 57, 82], '300 GHz': [33, 44, 60, None]}
+[  85.0s] fig1 {'140 GHz': [2154, 1584, 761, 170], '220 GHz': [1164, 922, 443, 101], '300 GHz': [710, 598, 291, None]}
+[ 227.5s] fig2 {'Dubai (arid)': [710, 598, 291, None], 'Kuala Lumpur (trop)': [493, 441, 261, None], 'Frankfurt (temp)': [827, 713, 341, None]}  no-rain {'Dubai (arid)': [721, 690, 292, None], 'Kuala Lumpur (trop)': [609, 584, 264, None], 'Frankfurt (temp)': [982, 934, 342, None]}  current-P.530 {'Dubai (arid)': [703, 569, 290, None], 'Kuala Lumpur (trop)': [439, 381, 237, None], 'Frankfurt (temp)': [784, 663, 336, None]}  fig1 current {'140 GHz': [2164, 1558, 736, 169], '220 GHz': [1154, 887, 436, 101], '300 GHz': [703, 569, 290, None]}
+[ 243.6s] fig3 static margin 1.10; outage % {'Joint (all)': 0.8796360279380355, 'Blockage only': 0.49729021075007873, 'Rain only': 0.34729495747480854, 'Misalignment only': 0.014675986622370019}
+[ 268.7s] fig6 {'max_conv_minus_prod_pp_M1_16': {'Dubai (arid) 300 GHz': 0.023280667246228237, 'Dubai (arid) 140 GHz': 0.02308350130812986, 'Kuala Lumpur (trop) 300 GHz': 0.3672869927846101, 'Kuala Lumpur (trop) 140 GHz': 0.3695740347221097, 'Frankfurt (temp) 300 GHz': 0.2153648094942895, 'Frankfurt (temp) 140 GHz': 0.20751713301409014}, 'overall_max': 0.3695740347221097, 'prod_vs_mc_max_pp_300': np.float64(0.33687833012731794), 'conv_vs_mc_max_pp_300': np.float64(0.03040866265729214), 'rel_shortfall_range_pct': {'Dubai (arid) 300 GHz': [1.1954002558023313, 2.537324925593118], 'Dubai (arid) 140 GHz': [1.1738970225908276, 2.5526522586023828], 'Kuala Lumpur (trop) 300 GHz': [3.376999143595428, 5.824369660940009], 'Kuala Lumpur (trop) 140 GHz': [3.262022716711351, 5.573430916527402], 'Frankfurt (temp) 300 GHz': [2.1468952820597758, 7.496742601592614], 'Frankfurt (temp) 140 GHz': [2.1105473378787267, 7.533722500850256]}}
+[ 268.8s] fig7 {'140 GHz': [10.0, 10.0, 10.0, 4.0], '220 GHz': [6.0, 6.0, 6.0, 2.0], '300 GHz': [6.0, 6.0, 4.0, 0.0]}  static SNR {'140 GHz': np.float64(25.62), '220 GHz': np.float64(19.99), '300 GHz': np.float64(14.3)}
+[ 291.9s] fig9 [['Dubai (arid)', 4, np.float64(0.49068), np.float64(0.049178), 0.096481], ['Dubai (arid)', 8, np.float64(0.26019), np.float64(0.007414), 0.021763], ['Dubai (arid)', 12, np.float64(0.12807), np.float64(0.001768), 0.006628], ['Dubai (arid)', 16, np.float64(0.06325), np.float64(0.000526), 0.001865], ['Kuala Lumpur (trop)', 4, np.float64(1.89055), np.float64(1.39396), 0.443378], ['Kuala Lumpur (trop)', 8, np.float64(0.52146), np.float64(0.252737), 0.146215], ['Kuala Lumpur (trop)', 12, np.float64(0.202), np.float64(0.067537), 0.068843], ['Kuala Lumpur (trop)', 16, np.float64(0.08877), np.float64(0.021923), 0.037577], ['Frankfurt (temp)', 4, np.float64(0.60101), np.float64(0.151782), 0.138245], ['Frankfurt (temp)', 8, np.float64(0.27119), np.float64(0.015853), 0.034963], ['Frankfurt (temp)', 12, np.float64(0.13069), np.float64(0.003016), 0.012438], ['Frankfurt (temp)', 16, np.float64(0.06415), np.float64(0.000757), 0.004763]]
+[1233.2s] fig10 max |MC - convolution| pp: 0.0108
+[1262.3s] sens ['Baseline: median 8 dB, σ_ln 0.6, cap 35 dB', [53, 761], [71, 170], [57, 443], [82, 101], [60, 291], None]
+[1295.3s] sens ['Median depth 4 dB', [52, 1260], [69, 704], [56, 748], [73, 423], [59, 482], [75, 280]]
+[1316.7s] sens ['Median depth 12 dB', [53, 391], None, [59, 234], None, [63, 159], None]
+[1347.8s] sens ['σ_ln 0.3', [52, 998], [69, 649], [57, 572], [73, 383], [59, 370], [75, 254]]
+[1367.2s] sens ['σ_ln 0.9', [53, 526], None, [60, 311], None, [63, 209], None]
+[1399.3s] sens ['Depth cap 20 dB', [53, 761], [69, 385], [57, 443], [73, 230], [59, 291], [75, 157]]
+[1426.6s] sens ['Depth cap 50 dB', [53, 761], [73, 170], [57, 443], [82, 101], [60, 291], None]
+[1459.6s] sens ['Mean dwell 0.25 s, λ unchanged', [52, 1039], [70, 283], [57, 615], [75, 171], [60, 398], [81, 116]]
+[1488.9s] sens ['Mean dwell 1 s, λ = 0.005 s⁻¹ (same λτ)', [53, 761], [71, 170], [57, 443], [82, 101], [60, 291], None]
+[1514.4s] sens ['No lateral translation (angular sway kept)', [None, 762], [None, 173], [None, 444], [None, 107], [None, 293], [None, 76]]
+[1514.4s] done
+[  75.3s] fig5 pb=0.005: rho=0.00: p1=0.00501 N2=2.605e-05 N3=1.500e-07, rho=0.00: p1=0.00501 N2=2.960e-05 N3=5.000e-06, rho=0.00: p1=0.00501 N2=3.830e-05 N3=1.200e-05, rho=0.01: p1=0.00501 N2=4.930e-05 N3=2.395e-05, rho=0.01: p1=0.00500 N2=7.820e-05 N3=5.245e-05, rho=0.02: p1=0.00502 N2=1.249e-04 N3=9.905e-05, rho=0.05: p1=0.00501 N2=2.741e-04 N3=2.507e-04, rho=0.10: p1=0.00501 N2=5.186e-04 N3=4.974e-04, rho=0.20: p1=0.00500 N2=1.025e-03 N3=1.007e-03, rho=0.30: p1=0.00501 N2=1.516e-03 N3=1.500e-03, rho=0.40: p1=0.00501 N2=2.043e-03 N3=2.029e-03, rho=0.50: p1=0.00497 N2=2.502e-03 N3=2.489e-03
+[ 156.9s] fig5 pb=0.02: rho=0.00: p1=0.01998 N2=3.904e-04 N3=7.950e-06, rho=0.00: p1=0.01998 N2=4.242e-04 N3=2.835e-05, rho=0.00: p1=0.01998 N2=4.369e-04 N3=5.105e-05, rho=0.01: p1=0.01997 N2=5.020e-04 N3=1.114e-04, rho=0.01: p1=0.01999 N2=5.941e-04 N3=2.057e-04, rho=0.02: p1=0.01989 N2=7.885e-04 N3=4.121e-04, rho=0.05: p1=0.02006 N2=1.372e-03 N3=1.002e-03, rho=0.10: p1=0.02004 N2=2.351e-03 N3=1.988e-03, rho=0.20: p1=0.01989 N2=4.314e-03 N3=4.003e-03, rho=0.30: p1=0.02004 N2=6.256e-03 N3=5.978e-03, rho=0.40: p1=0.01996 N2=8.200e-03 N3=7.972e-03, rho=0.50: p1=0.02000 N2=1.021e-02 N3=1.002e-02
+[ 157.4s] fig5 spot {'p1': np.float64(0.00500475), 'joint_mc': np.float64(0.0010245), 'pred': 0.00102}
+[ 249.7s] fig4 seed 0: sway 9.99/5.38 dB, rain-added outage 0.2803/0.3980 %, total 30.901/31.019 %, episodes 233868/234912, wet 1.7 h
+[ 341.4s] fig4 seed 1: sway 9.38/6.15 dB, rain-added outage 0.2770/0.3766 %, total 30.470/30.569 %, episodes 233470/234228, wet 1.7 h
+[ 437.9s] fig4 seed 2: sway 9.80/5.67 dB, rain-added outage 0.2626/0.3879 %, total 30.245/30.370 %, episodes 230768/231585, wet 1.7 h
+[ 529.5s] fig4 seed 3: sway 9.26/5.71 dB, rain-added outage 0.2842/0.3901 %, total 29.780/29.886 %, episodes 228462/229258, wet 1.7 h
+[ 612.8s] fig4 seed 4: sway 9.67/5.09 dB, rain-added outage 0.2766/0.4146 %, total 29.697/29.835 %, episodes 226161/227040, wet 1.7 h
+[ 695.4s] fig4 seed 5: sway 9.64/6.46 dB, rain-added outage 0.2764/0.3862 %, total 30.467/30.577 %, episodes 233448/233716, wet 1.7 h
+[ 780.1s] fig4 seed 6: sway 9.84/4.87 dB, rain-added outage 0.2845/0.4326 %, total 29.754/29.902 %, episodes 228496/229598, wet 1.7 h
+[ 876.3s] fig4 seed 7: sway 10.09/6.37 dB, rain-added outage 0.2632/0.3658 %, total 30.386/30.489 %, episodes 232280/232937, wet 1.7 h
+[ 964.7s] fig4 seed 8: sway 9.95/4.62 dB, rain-added outage 0.2771/0.4493 %, total 29.844/30.016 %, episodes 228973/229970, wet 1.7 h
+[1059.6s] fig4 seed 9: sway 9.91/5.71 dB, rain-added outage 0.2681/0.3775 %, total 30.442/30.551 %, episodes 231423/232286, wet 1.7 h
+[1135.1s] fig4 seed 10: sway 10.09/5.55 dB, rain-added outage 0.2739/0.3953 %, total 31.359/31.481 %, episodes 235474/236323, wet 1.7 h
+[1232.2s] fig4 seed 11: sway 9.92/7.12 dB, rain-added outage 0.2802/0.3705 %, total 31.431/31.522 %, episodes 238428/238856, wet 1.7 h
+[1322.2s] fig4 seed 12: sway 10.01/6.42 dB, rain-added outage 0.2476/0.3719 %, total 30.674/30.798 %, episodes 233527/233815, wet 1.7 h
+[1406.6s] fig4 seed 13: sway 9.78/5.38 dB, rain-added outage 0.2779/0.4156 %, total 30.884/31.022 %, episodes 235236/235888, wet 1.7 h
+[1496.5s] fig4 seed 14: sway 9.95/5.31 dB, rain-added outage 0.2674/0.4172 %, total 29.907/30.057 %, episodes 229133/229937, wet 1.7 h
+[1573.9s] fig4 seed 15: sway 10.22/4.60 dB, rain-added outage 0.2725/0.4383 %, total 29.842/30.008 %, episodes 227075/228130, wet 1.7 h
+[1574.2s] fig4 {'seeds': 16, 'T_s': 1000000.0, 't_sway': 21.02421616449819, 'p_sway': 1.528382501709453e-12, 't_rain_added': -21.047983287014482, 'p_rain_added': 1.5034848678129933e-12, 't_ep': -12.008224403806496, 'p_ep': 4.2824429068057505e-09, 't_total': -21.047983287014482, 'p_total': 1.5034848678129933e-12, 'sway_c': np.float64(9.844290013542972), 'sway_d': np.float64(5.651452999102101), 'rel_rain_added_pct': np.float64(-31.590977405941334), 'rel_episodes_pct': np.float64(-0.32962402100428223), 'rel_total_pct': np.float64(-0.4134149957773059), 'rain_added_outage_c_pct': np.float64(0.27310250000000086), 'rain_added_outage_d_pct': np.float64(0.3992199999999998), 'total_outage_c_pct': np.float64(30.380153749999995), 'total_outage_d_pct': np.float64(30.506271249999994), 'sway_only_outage_pct': np.float64(30.10705125), 'wet_hours_total': 26.666666666666668, 'sweep_mean_pp': [-0.12611749999999894, -0.10344875000000003, -0.07543624999999995, -0.048997499999999666, -0.0023724999999997012, 0.03291250000000013, 0.055673749999999946, 0.07049875000000012], 'sweep_ci_pp': [0.012771441538913448, 0.014080384289750655, 0.017784442229943426, 0.020628259246489308, 0.017881662494963927, 0.01623561131145537, 0.015531692471414359, 0.01640122447486071], 'sweep_eventC_pp': [-0.008736250000000001, -0.010372499999999998, -0.010459999999999999, -0.0040775, 0.026855, 0.05272, 0.06615874999999999, 0.07479250000000001], 'sweep_rain_added_rel_pct': [-31.590977405941334, -27.95912162162164, -24.026100700291785, -19.676031663964324, -1.1615738162410794, 19.510207106072496, 40.406615439048444, 62.85972225318221]}
+[1574.2s] done
+[ 10.7s] panel a BPSK done
+[ 14.9s] panel a 16QAM done
+[ 19.7s] panel b done
+markers: 94 points, max |MC-analysis|/analysis = 9.0% over 94 points with >=100 errors
+{
+ "eq3_vs_2D_max_rel_err": 1.858905585978567e-14,
+ "eq11_vs_2D_max_rel_err": 4.832691059667049e-16,
+ "small_aperture": {
+  "0.01": {
+   "gmax_sq": 1.0000166667499997,
+   "gmax_circ": 1.000025000207509,
+   "max_rel_err_sq": 5.833006252539493e-05,
+   "max_rel_err_circ": 8.749323049178919e-05
+  },
+  "0.05": {
+   "gmax_sq": 1.0004167187489663,
+   "gmax_circ": 1.0006251302083702,
+   "max_rel_err_sq": 0.001456291860348675,
+   "max_rel_err_circ": 0.002183276042610605
+  },
+  "0.1": {
+   "gmax_sq": 1.0016674999337358,
+   "gmax_circ": 1.0025020833324667,
+   "max_rel_err_sq": 0.005800803334553815,
+   "max_rel_err_circ": 0.008682789008573354
+  },
+  "0.3": {
+   "gmax_sq": 1.0150674509559539,
+   "gmax_circ": 1.0226687443049607,
+   "max_rel_err_sq": 0.04997522339808488,
+   "max_rel_err_circ": 0.07360829364162488
+  },
+  "0.5": {
+   "gmax_sq": 1.0421864174070858,
+   "gmax_circ": 1.0638017443752295,
+   "max_rel_err_sq": 0.12785607202031882,
+   "max_rel_err_circ": 0.1830501905727467
+  },
+  "1.0": {
+   "gmax_sq": 1.1749215336609917,
+   "gmax_circ": 1.2707470412683992,
+   "max_rel_err_sq": 0.37225030766026346,
+   "max_rel_err_circ": 0.4870932170469907
+  }
+ },
+ "eq30_closed_vs_quadrature_max_rel_err": 3.3317909686288384e-14,
+ "regime_300GHz_40dBi": {
+  "aperture_diameter_m": 0.0410936296041,
+  "per_distance": {
+   "50": {
+    "ac_over_sigma": 0.13856182719896007,
+    "gmax_circ": 1.0048075244813592
+   },
+   "100": {
+    "ac_over_sigma": 0.06928091359948003,
+    "gmax_circ": 1.001200441216243
+   },
+   "300": {
+    "ac_over_sigma": 0.02309363786649334,
+    "gmax_circ": 1.0001333349530246
+   },
+   "700": {
+    "ac_over_sigma": 0.009897273371354291,
+    "gmax_circ": 1.0000244892051842
+   }
+  }
+ }
+}
+140GHz_50m {'w0_cm': np.float64(11.4996), 'zR_m': np.float64(19.3875), 'ratio': np.float64(0.723), 'gmax': np.float64(1.1364), 'maxerr_3sz': np.float64(0.3242), 'maxerr_1sz': np.float64(0.1364)}
+140GHz_90m {'w0_cm': np.float64(11.4996), 'zR_m': np.float64(19.3875), 'ratio': np.float64(0.4212), 'gmax': np.float64(1.045), 'maxerr_3sz': np.float64(0.1364), 'maxerr_1sz': np.float64(0.045)}
+140GHz_100m {'w0_cm': np.float64(11.4996), 'zR_m': np.float64(19.3875), 'ratio': np.float64(0.3807), 'gmax': np.float64(1.0367), 'maxerr_3sz': np.float64(0.114), 'maxerr_1sz': np.float64(0.0367)}
+140GHz_300m {'w0_cm': np.float64(11.4996), 'zR_m': np.float64(19.3875), 'ratio': np.float64(0.129), 'gmax': np.float64(1.0042), 'maxerr_3sz': np.float64(0.0144), 'maxerr_1sz': np.float64(0.0042)}
+140GHz_700m {'w0_cm': np.float64(11.4996), 'zR_m': np.float64(19.3875), 'ratio': np.float64(0.0554), 'gmax': np.float64(1.0008), 'maxerr_3sz': np.float64(0.0027), 'maxerr_1sz': np.float64(0.0008)}
+220GHz_50m {'w0_cm': np.float64(7.3179), 'zR_m': np.float64(12.3375), 'ratio': np.float64(0.4791), 'gmax': np.float64(1.0585), 'maxerr_3sz': np.float64(0.1704), 'maxerr_1sz': np.float64(0.0585)}
+220GHz_90m {'w0_cm': np.float64(7.3179), 'zR_m': np.float64(12.3375), 'ratio': np.float64(0.2716), 'gmax': np.float64(1.0186), 'maxerr_3sz': np.float64(0.0611), 'maxerr_1sz': np.float64(0.0186)}
+220GHz_100m {'w0_cm': np.float64(7.3179), 'zR_m': np.float64(12.3375), 'ratio': np.float64(0.2449), 'gmax': np.float64(1.0151), 'maxerr_3sz': np.float64(0.0501), 'maxerr_1sz': np.float64(0.0151)}
+220GHz_300m {'w0_cm': np.float64(7.3179), 'zR_m': np.float64(12.3375), 'ratio': np.float64(0.0822), 'gmax': np.float64(1.0017), 'maxerr_3sz': np.float64(0.0059), 'maxerr_1sz': np.float64(0.0017)}
+220GHz_700m {'w0_cm': np.float64(7.3179), 'zR_m': np.float64(12.3375), 'ratio': np.float64(0.0352), 'gmax': np.float64(1.0003), 'maxerr_3sz': np.float64(0.0011), 'maxerr_1sz': np.float64(0.0003)}
+300GHz_50m {'w0_cm': np.float64(5.3665), 'zR_m': np.float64(9.0475), 'ratio': np.float64(0.3561), 'gmax': np.float64(1.032), 'maxerr_3sz': np.float64(0.101), 'maxerr_1sz': np.float64(0.032)}
+300GHz_90m {'w0_cm': np.float64(5.3665), 'zR_m': np.float64(9.0475), 'ratio': np.float64(0.2), 'gmax': np.float64(1.01), 'maxerr_3sz': np.float64(0.034), 'maxerr_1sz': np.float64(0.01)}
+300GHz_100m {'w0_cm': np.float64(5.3665), 'zR_m': np.float64(9.0475), 'ratio': np.float64(0.1802), 'gmax': np.float64(1.0081), 'maxerr_3sz': np.float64(0.0277), 'maxerr_1sz': np.float64(0.0081)}
+300GHz_300m {'w0_cm': np.float64(5.3665), 'zR_m': np.float64(9.0475), 'ratio': np.float64(0.0603), 'gmax': np.float64(1.0009), 'maxerr_3sz': np.float64(0.0032), 'maxerr_1sz': np.float64(0.0009)}
+300GHz_700m {'w0_cm': np.float64(5.3665), 'zR_m': np.float64(9.0475), 'ratio': np.float64(0.0258), 'gmax': np.float64(1.0002), 'maxerr_3sz': np.float64(0.0006), 'maxerr_1sz': np.float64(0.0002)}
+140 {'avail_30m_sphere_pct': 99.99827530597865, 'avail_30m_plane_pct': 99.49537719449089, 'crossings_9999_m': [169.7], 'max_pct': 99.9985389463938, 'd_at_max': 57}
+220 {'avail_30m_sphere_pct': 99.99497260340465, 'avail_30m_plane_pct': 99.19749477717805, 'crossings_9999_m': [101.0], 'max_pct': 99.99497260340465, 'd_at_max': 30}
+300 {'avail_30m_sphere_pct': 99.98936768634707, 'avail_30m_plane_pct': 98.88341093887261, 'crossings_9999_m': [], 'max_pct': 99.98936768634707, 'd_at_max': 30}
+EXIT 0

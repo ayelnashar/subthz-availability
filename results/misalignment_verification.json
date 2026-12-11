@@ -1,0 +1,70 @@
+{
+ "eq3_vs_2D_max_rel_err": 1.858905585978567e-14,
+ "eq11_vs_2D_max_rel_err": 4.832691059667049e-16,
+ "small_aperture": {
+  "0.01": {
+   "gmax_sq": 1.0000166667499997,
+   "gmax_circ": 1.000025000207509,
+   "max_rel_err_sq": 5.833006252539493e-05,
+   "max_rel_err_circ": 8.749323049178919e-05,
+   "max_rel_err_circ_unit_peak": 0.00011249062571191734
+  },
+  "0.05": {
+   "gmax_sq": 1.0004167187489663,
+   "gmax_circ": 1.0006251302083702,
+   "max_rel_err_sq": 0.001456291860348675,
+   "max_rel_err_circ": 0.002183276042610605,
+   "max_rel_err_circ_unit_peak": 0.0028066517282010835
+  },
+  "0.1": {
+   "gmax_sq": 1.0016674999337358,
+   "gmax_circ": 1.0025020833324667,
+   "max_rel_err_sq": 0.005800803334553815,
+   "max_rel_err_circ": 0.008682789008573354,
+   "max_rel_err_circ_unit_peak": 0.011156956705625843
+  },
+  "0.3": {
+   "gmax_sq": 1.0150674509559539,
+   "gmax_circ": 1.0226687443049607,
+   "max_rel_err_sq": 0.04997522339808488,
+   "max_rel_err_circ": 0.07360829364162488,
+   "max_rel_err_circ_unit_peak": 0.09414293580666597
+  },
+  "0.5": {
+   "gmax_sq": 1.0421864174070858,
+   "gmax_circ": 1.0638017443752295,
+   "max_rel_err_sq": 0.12785607202031882,
+   "max_rel_err_circ": 0.1830501905727467,
+   "max_rel_err_circ_unit_peak": 0.2320469356749854
+  },
+  "1.0": {
+   "gmax_sq": 1.1749215336609917,
+   "gmax_circ": 1.2707470412683992,
+   "max_rel_err_sq": 0.37225030766026346,
+   "max_rel_err_circ": 0.4870932170469907,
+   "max_rel_err_circ_unit_peak": 0.5963738129651279
+  }
+ },
+ "eq30_closed_vs_quadrature_max_rel_err": 3.3317909686288384e-14,
+ "regime_300GHz_40dBi": {
+  "aperture_diameter_m": 0.0410936296041,
+  "per_distance": {
+   "50": {
+    "ac_over_sigma": 0.13856182719896007,
+    "gmax_circ": 1.0048075244813592
+   },
+   "100": {
+    "ac_over_sigma": 0.06928091359948003,
+    "gmax_circ": 1.001200441216243
+   },
+   "300": {
+    "ac_over_sigma": 0.02309363786649334,
+    "gmax_circ": 1.0001333349530246
+   },
+   "700": {
+    "ac_over_sigma": 0.009897273371354291,
+    "gmax_circ": 1.0000244892051842
+   }
+  }
+ }
+}

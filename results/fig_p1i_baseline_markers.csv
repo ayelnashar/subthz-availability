@@ -1,0 +1,31 @@
+climate,margin_dB,composite_MC_%,rain_only_MC_%
+Dubai (arid),2.0,0.675842,0.176088
+Dubai (arid),4.0,0.490378,0.049368
+Dubai (arid),6.0,0.359868,0.0177432
+Dubai (arid),8.0,0.261492,0.0075576
+Dubai (arid),10.0,0.177573,0.003549
+Dubai (arid),12.0,0.122516,0.0018063
+Dubai (arid),14.0,0.084057,0.00098295
+Dubai (arid),16.0,0.0563542,0.00054105
+Dubai (arid),18.0,0.0400264,0.00030645
+Dubai (arid),20.0,0.0289602,0.0001812
+Kuala Lumpur (trop),2.0,4.90959,4.22861
+Kuala Lumpur (trop),4.0,1.88903,1.39779
+Kuala Lumpur (trop),6.0,0.924611,0.558616
+Kuala Lumpur (trop),8.0,0.525709,0.255472
+Kuala Lumpur (trop),10.0,0.316169,0.128772
+Kuala Lumpur (trop),12.0,0.1995,0.0687803
+Kuala Lumpur (trop),14.0,0.128384,0.0387338
+Kuala Lumpur (trop),16.0,0.0831275,0.022539
+Kuala Lumpur (trop),18.0,0.056501,0.0132825
+Kuala Lumpur (trop),20.0,0.039639,0.00822525
+Frankfurt (temp),2.0,1.31047,0.762951
+Frankfurt (temp),4.0,0.60173,0.152914
+Frankfurt (temp),6.0,0.39117,0.0448125
+Frankfurt (temp),8.0,0.273045,0.0162275
+Frankfurt (temp),10.0,0.1835,0.00682375
+Frankfurt (temp),12.0,0.12568,0.00311875
+Frankfurt (temp),14.0,0.0859025,0.00151125
+Frankfurt (temp),16.0,0.057565,0.00076625
+Frankfurt (temp),18.0,0.040985,0.00039375
+Frankfurt (temp),20.0,0.02974,0.00023125

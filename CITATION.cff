@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "subthz-availability: availability-constrained link design simulator for fixed sub-THz backhaul"
+authors:
+  - family-names: Elnashar
+    given-names: Ayman
+repository-code: "https://github.com/ayelnashar/subthz-availability"
+version: 1.0.0
+date-released: 2026-12-11
+preferred-citation:
+  type: article
+  title: "Availability-Constrained Link Design for Fixed Sub-THz Backhaul: Joint Effects of Blockage, Misalignment, and Atmospheric Attenuation"
+  authors:
+    - family-names: Elnashar
+      given-names: Ayman
+    - family-names: Shehata
+      given-names: Mohamed
+    - family-names: Alhaj
+      given-names: Mohammed
+    - family-names: Muhaidat
+      given-names: Sami
+    - family-names: Uysal
+      given-names: Murat
+  journal: "IEEE Open Journal of the Communications Society"
+  status: submitted
