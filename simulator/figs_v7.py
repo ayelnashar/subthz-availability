@@ -1,4 +1,4 @@
-"""Regenerate Figs. 1, 2, 3, 6, 7, 8, 9, 10 and Table 5.
+"""Regenerate Figs. 1, 2, 3, 6, 7, 8, 9, 10 and Table 6.
 Usage: python3 figs_v7.py OUT [full|quick] [elements]
   elements = 56 (default): 1.8 deg beam, consistent with 40 dBi; 256: 0.40 deg narrow beam.
 Curves: exact stationary (annual) statistics, i.e. the distribution of the summed

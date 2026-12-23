@@ -25,7 +25,8 @@ The link inputs are the stated scenario assumptions of the paper. The only measu
 |---|---|
 | `notebook/P1_Availability_Simulator.ipynb` | Self-contained notebook (engine, validation, every figure and table, appendices). `QUICK = True` gives a reduced smoke-test run. |
 | `simulator/subthz_composite.py` | Engine: link budget, ITU-R P.676 / P.838 / P.530 / P.837 terms, blockage, sway, rain and wind processes, validation checks (`__main__`) |
-| `simulator/figs_v7.py` | Figs. 1–3 and 6–10, Tables 4–5, for either beam |
+| `simulator/figs_v7.py` | Figs. 1–3, 6 and 8–10, Tables 4 and 6, for either beam |
+| `simulator/throughput.py` | Fig. 7 and Table 5: gross rate versus distance for one stream, two polarizations and 4 × 4 line-of-sight MIMO |
 | `simulator/fig45_v4.py` | Fig. 4 (paired wind-coupling experiment, 64 pairs per beam) and Fig. 5 (diversity) |
 | `simulator/beam_checks.py` | Beam gain and width, two-plane pointing, blockage-depth cap and BER penalty for both beams |
 | `simulator/rain_measurements.py` | Rain model against measured attenuation in Milan and Athens |
@@ -48,6 +49,7 @@ cd simulator
 python3 subthz_composite.py          # validation checks
 python3 figs_v7.py ../out                      # 1.8° beam
 python3 figs_v7.py ../out/narrow_beam full 256  # 0.40° beam
+python3 throughput.py ../out                    # about 3 minutes
 python3 fig45_v4.py ../out
 python3 fig11_v7.py ../out
 python3 beam_checks.py ../out
@@ -67,13 +69,14 @@ Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 | Fig. 4 | `numbers_fig45.json` (`fig4`, 0.40° beam), `numbers_fig45_beam56.json` (1.8° beam), `fig_p1d_coupling*.csv` |
 | Fig. 5 | `numbers_fig45.json` (`fig5_*`) |
 | Fig. 6 | `fig_p1f_*.csv`, `numbers_v8.json` (`fig6`) |
-| Fig. 7 | `fig_p1g_throughput.csv`, `numbers_v8.json` (`fig7`) |
+| Fig. 7 | `fig_throughput_steps.csv` |
+| Table 5, Section IV-F | `throughput.json` |
 | Fig. 8 | `fig_p1h_dust.csv`, `numbers_v8.json` (`fig8_crossover_visibility_m_300GHz_humid`) |
 | Fig. 9 | `fig_p1i_*.csv`, `numbers_v8.json` (`fig9`) |
 | Fig. 10 | `fig_p1j_blocksens.csv`, `numbers_v8.json` (`fig10`, `fig10_mc`) |
-| Table 5 | `table_depth_sensitivity.csv`, `numbers_v8.json` (`depth_sensitivity`) |
+| Table 6 | `table_depth_sensitivity.csv`, `numbers_v8.json` (`depth_sensitivity`) |
 | Fig. 11 | `fig_p1k_ber.csv` |
-| Table 7, Section IV-J | `narrow_beam/numbers_v8.json`, `numbers_fig45*.json`, `beam_checks.json` |
+| Table 8, Section IV-J | `narrow_beam/numbers_v8.json`, `numbers_fig45*.json`, `beam_checks.json` |
 | Section III-E gain, beamwidth and two-plane check | `beam_checks.json` |
 | Section IV-I checks | `misalignment_verification.json`, `aperture_regime.json` |
 | Section VI near-field check | `nearfield_sensitivity.json` |

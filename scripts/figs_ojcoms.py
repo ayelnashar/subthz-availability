@@ -169,18 +169,31 @@ a2.legend(handles=h300 + h140, loc="upper right", ncol=2, framealpha=0.95, colum
 fig.tight_layout(pad=0.3, h_pad=1.6); label_below(a1, "(a)"); label_below(a2, "(b)")
 fig.tight_layout(pad=0.3, h_pad=1.6); save(fig, "fig06_product")
 
-# ------------------------------------------------------------------ Fig 7
-r = rcsv("fig_p1g_throughput.csv"); P7 = r[1:5]; x = np.arange(4)
-fig, ax = plt.subplots(figsize=(W, 2.3))
-for k, b in enumerate(BANDS):
-    vals = [float(row[k + 1]) for row in P7]
-    bars = ax.bar(x + (k - 1) * bw, vals, bw, color=BCOL[b], label=b, lw=0)
-    ax.bar_label(bars, fmt="%.0f", fontsize=6, padding=1)
-ax.set_xticks(x); ax.set_xticklabels([f"{float(row[0]):g}%" for row in P7])
-ax.set_xlabel("Fraction of modeled time the rate is equaled or exceeded"); ax.set_ylabel("Gross PHY rate (Gb/s)")
-ax.set_ylim(0, 12.5); ax.grid(alpha=.3, axis="y"); ax.set_axisbelow(True)
-ax.legend(loc="upper right", ncol=3, framealpha=0.95, columnspacing=0.8)
-fig.tight_layout(pad=0.3); save(fig, "fig07_rate")
+# ------------------------------------------------------------------ Fig 7 (stacked)
+T7 = [[float(w[0]), float(w[1]), w[2], float(w[3]), float(w[4]) if w[4] else None] for w in rcsv("fig_throughput_steps.csv")[1:]]
+def steps(band, avail, case):
+    """Rate versus distance as a staircase: each rate holds up to its outer distance."""
+    r_ = sorted([(w[4], w[3]) for w in T7 if w[0] == band and w[1] == avail and w[2] == case and w[4] is not None], key=lambda t: -t[1])
+    xs, ys, d0 = [], [], 30.0
+    for d_, g_ in r_:
+        if d_ > d0: xs += [d0, d_]; ys += [g_, g_]; d0 = d_
+    return xs + [d0], ys + [0.0]
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(W, 4.5))
+hs = []
+for av, ls, lw in ((99.0, "--", 1.0), (99.9, "-", 1.5)):
+    for b, f in zip(BANDS, (140.0, 220.0, 300.0)):
+        hs.append(curve(a1, *steps(f, av, "1 stream"), color=BCOL[b], ls=ls, lw=lw, label=f"{b}, {av:g}%"))
+a1.set_ylim(0, 14.5); a1.set_yticks(range(0, 11, 2)); a1.legend(handles=hs, loc="upper center", ncol=2, framealpha=0.95, columnspacing=1.2, fontsize=6, handlelength=3)
+hs = []
+for case, lab, col, ls in (("1 stream", "1 stream", "#2E75B6", "-"), ("dual pol., XPD 19 dB", "2 polarizations, 19 dB isolation", "#ED7D31", "--"),
+                           ("dual pol., XPD 30 dB", "2 polarizations, 30 dB isolation", "#C00000", "-"), ("4 x 4, XPD 30 dB", "4 × 4 MIMO, 30 dB isolation", "#3B7D23", "-")):
+    hs.append(curve(a2, *steps(140.0, 99.9, case), color=col, ls=ls, lw=1.5, z=4 if "19" in case else 2, label=lab))
+a2.set_ylim(0, 44); a2.legend(handles=hs, loc="upper right", framealpha=0.95, fontsize=6, handlelength=3)
+for ax in (a1, a2):
+    ax.set_xscale("log"); ax.set_xlim(30, 3000); ax.set_xticks([30, 50, 100, 200, 500, 1000, 2000]); ax.set_xticklabels(["30", "50", "100", "200", "500", "1000", "2000"]); ax.minorticks_off()
+    ax.grid(alpha=.3); ax.set_axisbelow(True); ax.set_xlabel("Distance (m)"); ax.set_ylabel("Gross PHY rate (Gb/s)")
+fig.tight_layout(pad=0.3, h_pad=1.6); label_below(a1, "(a)"); label_below(a2, "(b)")
+fig.tight_layout(pad=0.3, h_pad=1.6); save(fig, "fig07_rate")
 
 # ------------------------------------------------------------------ Fig 8
 r = rcsv("fig_p1h_dust.csv"); gr = [float(v) for v in r[-1][1:4]]
