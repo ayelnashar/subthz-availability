@@ -25,5 +25,6 @@ for i in range(200):
         v[k] = 1 - L.loss_cdf_exact(x, parts) if x >= 0 else 1.0
     cases.append(c); ref.append({k: float(w) for k, w in v.items()})
 paper = {"max_distance_m": {"99%": [2165, 1173, 722], "99.9%": [767, 447, 294], "99.99%": [174, 108, 76], "99.999%": [74, 46, 33]},
-         "distance_10Gbps_m": {"1": [178, 110, 78], "2/19": [354, 214, 148], "2/30": [417, 250, 171], "4": [1095, 628, 404], "4s": [631, 371, 248]}}
+         "distance_10Gbps_m": {"1": [178, 110, 78], "2/19": [354, 214, 148], "2/30": [417, 250, 171], "4": [1095, 628, 404], "4s": [631, 371, 248]},
+         "distance_20Gbps_m": {"2/30": [164, 101, 72], "4": [568, 335, 226], "4s": [303, 184, 128]}}
 json.dump(cases, open(os.path.join(ROOT, "tests", "cases.json"), "w"), indent=0); json.dump(dict(links=ref, paper=paper), open(os.path.join(ROOT, "tests", "reference_values.json"), "w"), indent=0)
