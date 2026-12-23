@@ -12,8 +12,10 @@ authors:
     given-names: Sami
   - family-names: Uysal
     given-names: Murat
+license: MIT
 repository-code: "https://github.com/ayelnashar/subthz-availability"
-version: 1.2.0
+url: "https://ayelnashar.github.io/subthz-availability/"
+version: 1.3.0
 date-released: 2026-12-23
 preferred-citation:
   type: article

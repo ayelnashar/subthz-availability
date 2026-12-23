@@ -23,6 +23,7 @@ The link inputs are the stated scenario assumptions of the paper. The only measu
 
 | Path | Contents |
 |---|---|
+| `docs/index.html` | Sub-THz Link Designer: interactive browser tool, one self-contained page |
 | `notebook/P1_Availability_Simulator.ipynb` | Self-contained notebook (engine, validation, every figure and table, appendices). `QUICK = True` gives a reduced smoke-test run. |
 | `simulator/subthz_composite.py` | Engine: link budget, ITU-R P.676 / P.838 / P.530 / P.837 terms, blockage, sway, rain and wind processes, validation checks (`__main__`) |
 | `simulator/figs_v7.py` | Figs. 1–3, 6 and 8–10, Tables 4 and 6, for either beam |
@@ -35,6 +36,20 @@ The link inputs are the stated scenario assumptions of the paper. The only measu
 | `results/` | Stored full-run outputs used in the paper: `numbers_v8.json`, `numbers_fig45.json`, `numbers_fig45_beam56.json`, check JSON files, per-figure CSVs, `table_depth_sensitivity.csv`, run log `full_run_v8.log`. `results/narrow_beam/` holds the same outputs for the 0.40° beam |
 | `scripts/figs_ojcoms.py` | Redraws the 11 journal figures from `results/` at column width |
 | `figures/` | Journal figures (PNG 600 dpi and vector PDF) |
+| `tests/` | Regression test: the browser tool must give the same results as the Python simulator and the paper |
+
+## Interactive link designer
+
+**Open the tool:** https://ayelnashar.github.io/subthz-availability/
+
+It designs one fixed link from 90 to 350 GHz for any city or pair of coordinates. All parameters can be changed: climate, distance, antenna heights, obstacles, frequency, bandwidth, power, antennas, streams, blockage, mast motion and backup paths. The page shows a side view of the link, the power budget, availability, the rate held for the target share of the year, the longest distance and the power or antenna size that meets the target.
+
+`docs/index.html` also runs offline in any modern browser. The street map needs the published page. City values come from ITU-R P.837-8, P.1510 and P.2145. The ITU-R map files are not included; `R001.TXT` from ITU-R P.837-8 can be opened in the tool to read the rain rate at exact coordinates.
+
+```bash
+node tests/check_browser.js       # browser model against the simulator (200 random links) and Tables 4 and 5
+python3 tests/make_reference.py   # rewrites the reference values with the Python simulator
+```
 
 ## Running
 
@@ -81,3 +96,7 @@ Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 | Section IV-I checks | `misalignment_verification.json`, `aperture_regime.json` |
 | Section VI near-field check | `nearfield_sensitivity.json` |
 | Section III-H validation | `full_run_v8.log`, `rain_measurements.json` |
+
+## License
+
+MIT. See `LICENSE`. The institution logos in `docs/index.html` belong to their owners and are not covered by it. The measured 156 GHz rain statistics in `simulator/rain_measurements.py` are CC BY 4.0 (doi: 10.5281/zenodo.7816983).
