@@ -1,0 +1,120 @@
+{
+ "geometry_56": {
+  "gain_dBi": 39.93525926706535,
+  "hpbw_deg": 1.8131082506800633,
+  "side_cm": {
+   "140": 5.99584916,
+   "220": 3.8155403745454546,
+   "300": 2.7980629413333333
+  },
+  "fraunhofer_m": {
+   "140": 3.23882923375,
+   "220": 2.06107314875,
+   "300": 1.511453642416667
+  }
+ },
+ "geometry_256": {
+  "gain_dBi": 53.136298033178335,
+  "hpbw_deg": 0.3965497045215473,
+  "side_cm": {
+   "140": 27.40959616,
+   "220": 17.442470283636364,
+   "300": 12.791144874666667
+  },
+  "fraunhofer_m": {
+   "140": 69.62144493375001,
+   "220": 44.30455586693182,
+   "300": 32.49000763575
+  }
+ },
+ "pointing_outer_m": {
+  "140 GHz 99%": {
+   "one plane, one end": 2165.1,
+   "two planes, both ends": 2163.7
+  },
+  "140 GHz 99.9%": {
+   "one plane, one end": 767.5,
+   "two planes, both ends": 766.7
+  },
+  "140 GHz 99.99%": {
+   "one plane, one end": 174.5,
+   "two planes, both ends": 173.9
+  },
+  "220 GHz 99%": {
+   "one plane, one end": 1173.0,
+   "two planes, both ends": 1172.3
+  },
+  "220 GHz 99.9%": {
+   "one plane, one end": 446.7,
+   "two planes, both ends": 446.2
+  },
+  "220 GHz 99.99%": {
+   "one plane, one end": 107.9,
+   "two planes, both ends": 107.1
+  },
+  "300 GHz 99%": {
+   "one plane, one end": 721.6,
+   "two planes, both ends": 721.2
+  },
+  "300 GHz 99.9%": {
+   "one plane, one end": 294.4,
+   "two planes, both ends": 294.0
+  },
+  "300 GHz 99.99%": {
+   "one plane, one end": 76.4,
+   "two planes, both ends": 75.4
+  }
+ },
+ "outer_99.999_by_depth_cap_m": {
+  "20 dB": {
+   "140 GHz": 388.7,
+   "220 GHz": 233.6,
+   "300 GHz": 160.2
+  },
+  "35 dB": {
+   "140 GHz": 74.1,
+   "220 GHz": 46.2,
+   "300 GHz": 32.9
+  },
+  "50 dB": {
+   "140 GHz": null,
+   "220 GHz": null,
+   "300 GHz": null
+  }
+ },
+ "availability_140GHz_90m_pct": [
+  99.99565434426303,
+  99.99999984289609
+ ],
+ "ber_penalty_dB": {
+  "56 elements, 0.03 deg": {
+   "beta": 658.6257483533402,
+   "penalty": 0.006648538423551149
+  },
+  "56 elements, 0.06 deg": {
+   "beta": 164.65643708833505,
+   "penalty": 0.02727604045606214
+  },
+  "56 elements, 0.12 deg": {
+   "beta": 41.16410927208376,
+   "penalty": 0.12188235839663115
+  },
+  "256 elements, 0.03 deg": {
+   "beta": 31.516271161439125,
+   "penalty": 0.16734415783498668
+  },
+  "256 elements, 0.06 deg": {
+   "beta": 7.879067790359781,
+   "penalty": 1.5098210130215894
+  },
+  "256 elements, 0.12 deg": {
+   "beta": 1.9697669475899453,
+   "penalty": 17.721716518572276
+  }
+ },
+ "ber_penalty_dB_fig11_beta": {
+  "31.6": 0.16680388030828472,
+  "7.9": 1.501566424684516,
+  "2.0": 17.340324639067582
+ }
+}

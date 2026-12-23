@@ -1,15 +1,16 @@
-"""Fig. 11 v2: every curve carries bit-level Monte-Carlo markers.
+"""Fig. 11 (0.40 deg beam): every curve carries bit-level Monte-Carlo markers.
 Lines: closed form (30) / (31) with the unified BER (26), Table VI coefficients
 (square M-QAM uses the nearest-neighbour form A = (4/log2 M)(1 - 1/sqrt M)).
 Markers: random bits -> Gray mapping -> sqrt(g)-scaled symbols + AWGN -> coherent
 decisions (perfect CSI) -> error counting. g drawn per symbol from (29);
 blockage (panel b): each bit blocked with prob p_b -> uninformed decision."""
-import numpy as np, csv, time, sys
+import numpy as np, csv, os, time, sys
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.special import erfc, gammainc, gamma
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../p1_out"
+os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(2026)
 t0 = time.time()
 M16 = 16

@@ -1,4 +1,6 @@
-"""Regenerate Figs 1, 2, 3, 6, 7, 8, 9, 10 (v3).
+"""Regenerate Figs. 1, 2, 3, 6, 7, 8, 9, 10 and Table 5.
+Usage: python3 figs_v7.py OUT [full|quick] [elements]
+  elements = 56 (default): 1.8 deg beam, consistent with 40 dBi; 256: 0.40 deg narrow beam.
 Curves: exact stationary (annual) statistics, i.e. the distribution of the summed
 loss of the three independent impairments obtained by convolving their marginals.
 Markers: rain-stratified time-series Monte-Carlo (dry run + wet-conditioned run,
@@ -33,13 +35,14 @@ CCOL = {"Dubai (arid)": "#C00000", "Kuala Lumpur (trop)": "#2E75B6", "Frankfurt 
 CMRK = {"Dubai (arid)": "o", "Kuala Lumpur (trop)": "s", "Frankfurt (temp)": "^"}
 IMP = dict(lam_bl=0.01, tau_bl=0.5, sigma_sway_mdeg=30.0, tau_sway_s=8.0, jitter_var_m2=0.02)
 REQ = 8.0
+NA = int(sys.argv[3]) if len(sys.argv) > 3 else 56     # array elements per side (56: HPBW 1.81 deg; 256: 0.40 deg)
 T_MC = 60_000.0 if QUICK else 200_000.0
 DT = 0.1
 
 def lb(): return LinkBudget(Pt_dbm=5, Gt_dbi=40, Gr_dbi=40, B_hz=2e9, NF_db=10)
 def mk(f, d, clim="Dubai (arid)", req=REQ, p530_mode="classical", depth=(8.0, 0.6, 35.0), **ov):
     kw = dict(IMP); kw.update(ov)
-    L = CompositeLink(lb(), f, d, N_array=256, symrate_hz=2e9, climate=clim, mod_snr_req_db=req,
+    L = CompositeLink(lb(), f, d, N_array=NA, symrate_hz=2e9, climate=clim, mod_snr_req_db=req,
                       enable_blockage=True, enable_sway=True, enable_rain=True, **kw)
     L.block_excess_db, L.block_sigma_ln, L.block_cap_db = depth; L.p530_mode = p530_mode
     return L
@@ -76,9 +79,9 @@ def strat_prob(S, pr, key, fn):
     return (1 - pr) * np.mean(fn(S["dry"][key])) + pr * np.mean(fn(S["wet"][wk]))
 
 # ---------------------------------------------------------------- Figs 1-2
-# Availability is not monotone in distance: below ~100 m the lateral mast
-# jitter maps to a large pointing angle, so availability rises with distance,
-# peaks, then falls. The range search therefore locates the peak first and
+# With a narrow beam availability is not monotone in distance: at short range the
+# lateral mast jitter maps to a large pointing angle, so availability rises with
+# distance, peaks, then falls. The range search therefore locates the peak first and
 # bisects only on the falling side; a tier above the peak is "not reachable".
 DGRID = np.array([30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200, 250, 300], float)
 def avail_fn(f, clim, parts=("block", "sway", "rain"), mode="classical", **ov):
@@ -112,12 +115,11 @@ def max_range(f, clim, tier, parts=("block", "sway", "rain"), mode="classical", 
     return 0.5 * (lo + hi)
 rnd = lambda v: None if v is None else round(v)
 
-TIERS = [0.99, 0.995, 0.999, 0.9999]; TLBL = ["99%", "99.5%", "99.9%", "99.99%"]
+TIERS = [0.99, 0.995, 0.999, 0.9999, 0.99999]; TLBL = ["99%", "99.5%", "99.9%", "99.99%", "99.999%"]
 x = np.arange(len(TIERS)); bw = 0.25
 NUM["peak_avail"] = {}
 for f in BANDS:
     dpk, apk = peak(avail_fn(f, "Dubai (arid)")); NUM["peak_avail"][f"{BLBL[f]} Dubai (arid)"] = [round(dpk), 100 * apk]
-NUM["peak_avail"]["300 GHz Dubai (arid)"] = NUM["peak_avail"]["300 GHz Dubai (arid)"]
 for cz in CLIM[1:]:
     dpk, apk = peak(avail_fn(300e9, cz)); NUM["peak_avail"][f"300 GHz {cz}"] = [round(dpk), 100 * apk]
 log(f"peak single-link availability (d, %) {NUM['peak_avail']}")
@@ -132,7 +134,7 @@ def bar_panel(ax, series, colors, labels, lower=None):
                 ax.text(xi, 15, "not\nreachable", ha="center", va="bottom", fontsize=6.5, color=colors[key], rotation=90)
             else:
                 j = int(round(xi - (k - 1) * bw))
-                lo_ = lower[key][j] if (lower and j == len(TIERS) - 1) else None   # interval shown for 99.99%
+                lo_ = lower[key][j] if (lower and j >= 3) else None   # interval shown for the highest tiers
                 txt = f"{lo_:.0f}–{v:.0f}" if lo_ is not None else f"{v:.0f}"
                 ax.text(xi, v, txt, ha="center", va="bottom", fontsize=7.5 if lo_ is None else 7)
     ax.set_xticks(x); ax.set_xticklabels(TLBL)
@@ -146,12 +148,12 @@ log(f"fig1 lower roots {NUM['fig1_lower']}")
 log(f"fig1 {NUM['fig1']}")
 fig, ax = plt.subplots(figsize=(8, 5))
 bar_panel(ax, mr_b, BCOL, BLBL, lower={f: NUM["fig1_lower"][BLBL[f]] for f in BANDS})
-ceil_txt = "Single-link ceiling (at ≈90 m):\n" + "\n".join(
-    f"{BLBL[f]}: {NUM['peak_avail'][BLBL[f] + ' Dubai (arid)'][1]:.3f}%" for f in BANDS)
+ceil_txt = "Peak availability:\n" + "\n".join(
+    "{}: {:.4f}% at {} m".format(BLBL[f], NUM['peak_avail'][BLBL[f] + ' Dubai (arid)'][1], NUM['peak_avail'][BLBL[f] + ' Dubai (arid)'][0]) for f in BANDS)
 ax.text(2.55, 0.42 * max(v for v in mr_b[BANDS[0]] if v), ceil_txt, fontsize=8, va="bottom",
         bbox=dict(boxstyle="round", fc="white", ec="0.7"))
 ax.set_title("Single-link range vs availability tier per band, Dubai scenario\n"
-             "(+5 dBm, 40/40 dBi, 2 GHz, NF 10 dB; bars: outer crossing; 99.99%: inner–outer, nearest m)")
+             "(+5 dBm, 40/40 dBi, 2 GHz, NF 10 dB; bars: outer crossing, nearest m)")
 fig.tight_layout(); fig.savefig(f"{OUT}/fig_p1a_maxrange_bands.png", dpi=140); plt.close(fig)
 with open(f"{OUT}/fig_p1a_maxrange_bands.csv", "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["availability_tier"] + [BLBL[f] + " outer" for f in BANDS] + [BLBL[f] + " inner" for f in BANDS])
@@ -167,12 +169,12 @@ NUM["fig1_current_p530"] = {BLBL[f]: [rnd(max_range(f, "Dubai (arid)", t, mode="
 log(f"fig2 {NUM['fig2']}  no-rain {NUM['fig2_norain']}  current-P.530 {NUM['fig2_current_p530']}  fig1 current {NUM['fig1_current_p530']}")
 fig, ax = plt.subplots(figsize=(8, 5))
 bar_panel(ax, mr_c, CCOL, {c: c for c in CLIM}, lower=NUM["fig2_lower"])
-ceil_txt = "Single-link ceiling (at ≈90 m):\n" + "\n".join(
-    f"{cz.split(' (')[0]}: {NUM['peak_avail']['300 GHz ' + cz][1]:.3f}%" for cz in CLIM)
+ceil_txt = "Peak availability:\n" + "\n".join(
+    "{}: {:.4f}% at {} m".format(cz.split(" (")[0], NUM['peak_avail']['300 GHz ' + cz][1], NUM['peak_avail']['300 GHz ' + cz][0]) for cz in CLIM)
 ax.text(2.55, 0.42 * max(v for v in mr_c[CLIM[2]] if v), ceil_txt, fontsize=8, va="bottom",
         bbox=dict(boxstyle="round", fc="white", ec="0.7"))
 ax.set_title("Single-link range vs availability tier at 300 GHz, by climate scenario\n"
-             "(R0.01 19.8 / 99.3 / 28.0 mm/h; water vapour 16.5 / 21.2 / 7.8 g/m³: Dubai / Kuala Lumpur / Frankfurt)",
+             "(R0.01 19.8 / 99.3 / 28.0 mm/h; water vapour 16.6 / 21.3 / 7.8 g/m³: Dubai / Kuala Lumpur / Frankfurt)",
              fontsize=10.5)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig_p1b_maxrange_climate.png", dpi=140); plt.close(fig)
 with open(f"{OUT}/fig_p1b_maxrange_climate.csv", "w", newline="") as fh:

@@ -7,12 +7,17 @@ A. Elnashar, M. Shehata, M. Alhaj, S. Muhaidat and M. Uysal, "Availability-Const
 The engine is a composite time-series availability model for fixed point-to-point links at 140, 220 and 300 GHz. It puts three impairments on one clock:
 
 - renewal blockage with finite event depth;
-- fast jitter and correlated tower sway on a uniform linear array;
+- fast jitter and correlated tower sway on a half-wave array;
 - ITU-R P.676 gaseous attenuation, plus P.838-3 rain on a synthetic rain process calibrated to the site 0.01% rate.
 
-Independent-loss availability is computed by numerical stationary convolution and checked by rain-stratified Monte-Carlo simulation.
+Independent-loss availability is computed by numerical stationary convolution on a 0.001 dB grid and checked by rain-stratified Monte-Carlo simulation.
 
-All inputs are the stated scenario assumptions of the paper; no measured link data are included.
+Two pointing beams are used at the same 40 dBi gain:
+
+- **1.8° beam (main case):** 56 × 56 elements, 39.9 dBi;
+- **0.40° beam (narrow-beam case):** 256 elements in one plane, used in the wind test, Fig. 11 and Section IV-J.
+
+The link inputs are the stated scenario assumptions of the paper. The only measured data are the published 156 GHz rain statistics in `simulator/rain_measurements.py` (Zenodo, doi: 10.5281/zenodo.7816983, CC BY 4.0), used to test the rain model.
 
 ## Layout
 
@@ -20,11 +25,13 @@ All inputs are the stated scenario assumptions of the paper; no measured link da
 |---|---|
 | `notebook/P1_Availability_Simulator.ipynb` | Self-contained notebook (engine, validation, every figure and table, appendices). `QUICK = True` gives a reduced smoke-test run. |
 | `simulator/subthz_composite.py` | Engine: link budget, ITU-R P.676 / P.838 / P.530 / P.837 terms, blockage, sway, rain and wind processes, validation checks (`__main__`) |
-| `simulator/figs_v7.py` | Figs. 1–3 and 6–10, Table 5 |
-| `simulator/fig45_v4.py` | Fig. 4 (paired wind-coupling experiment) and Fig. 5 (diversity) |
+| `simulator/figs_v7.py` | Figs. 1–3 and 6–10, Tables 4–5, for either beam |
+| `simulator/fig45_v4.py` | Fig. 4 (paired wind-coupling experiment, 64 pairs per beam) and Fig. 5 (diversity) |
+| `simulator/beam_checks.py` | Beam gain and width, two-plane pointing, blockage-depth cap and BER penalty for both beams |
+| `simulator/rain_measurements.py` | Rain model against measured attenuation in Milan and Athens |
 | `simulator/fig11_v7.py` | Fig. 11 (closed-form BER vs bit-level Monte-Carlo) |
 | `simulator/verify_misalignment.py`, `simulator/regime.py` | Section IV-I checks: exact captured fraction and aperture regime |
-| `results/` | Stored full-run outputs used in the paper: `numbers_v8.json`, `numbers_fig45.json`, appendix JSON files, per-figure CSVs, `table_depth_sensitivity.csv`, run log `full_run_v8.log` |
+| `results/` | Stored full-run outputs used in the paper: `numbers_v8.json`, `numbers_fig45.json`, `numbers_fig45_beam56.json`, check JSON files, per-figure CSVs, `table_depth_sensitivity.csv`, run log `full_run_v8.log`. `results/narrow_beam/` holds the same outputs for the 0.40° beam |
 | `scripts/figs_ojcoms.py` | Redraws the 11 journal figures from `results/` at column width |
 | `figures/` | Journal figures (PNG 600 dpi and vector PDF) |
 
@@ -39,9 +46,12 @@ python3 scripts/figs_ojcoms.py results simulator figures
 # full recomputation (long; the Fig. 4 coupling cell dominates)
 cd simulator
 python3 subthz_composite.py          # validation checks
-python3 figs_v7.py ../out
+python3 figs_v7.py ../out                      # 1.8° beam
+python3 figs_v7.py ../out/narrow_beam full 256  # 0.40° beam
 python3 fig45_v4.py ../out
 python3 fig11_v7.py ../out
+python3 beam_checks.py ../out
+python3 rain_measurements.py ../out
 ```
 
 Or run `notebook/P1_Availability_Simulator.ipynb` top to bottom. The notebook is stored without outputs. The numbers in the paper come from the run recorded in `results/full_run_v8.log`.
@@ -52,9 +62,9 @@ Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 
 | Paper item | Source |
 |---|---|
-| Figs. 1–2, Table 4 | `numbers_v8.json` (`fig1`, `fig2`, `peak_avail`), `fig_p1a_*.csv`, `fig_p1b_*.csv` |
+| Figs. 1–2, Table 4 | `numbers_v8.json` (`fig1`, `fig2`), `fig_p1a_*.csv`, `fig_p1b_*.csv` |
 | Fig. 3 | `fig_p1c_*.csv`, `numbers_v8.json` (`fig3_*`) |
-| Fig. 4 | `numbers_fig45.json` (`fig4`), `fig_p1d_coupling.csv` |
+| Fig. 4 | `numbers_fig45.json` (`fig4`, 0.40° beam), `numbers_fig45_beam56.json` (1.8° beam), `fig_p1d_coupling*.csv` |
 | Fig. 5 | `numbers_fig45.json` (`fig5_*`) |
 | Fig. 6 | `fig_p1f_*.csv`, `numbers_v8.json` (`fig6`) |
 | Fig. 7 | `fig_p1g_throughput.csv`, `numbers_v8.json` (`fig7`) |
@@ -63,6 +73,8 @@ Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 | Fig. 10 | `fig_p1j_blocksens.csv`, `numbers_v8.json` (`fig10`, `fig10_mc`) |
 | Table 5 | `table_depth_sensitivity.csv`, `numbers_v8.json` (`depth_sensitivity`) |
 | Fig. 11 | `fig_p1k_ber.csv` |
+| Table 7, Section IV-J | `narrow_beam/numbers_v8.json`, `numbers_fig45*.json`, `beam_checks.json` |
+| Section III-E gain, beamwidth and two-plane check | `beam_checks.json` |
 | Section IV-I checks | `misalignment_verification.json`, `aperture_regime.json` |
 | Section VI near-field check | `nearfield_sensitivity.json` |
-| Section III-H validation | `full_run_v8.log` |
+| Section III-H validation | `full_run_v8.log`, `rain_measurements.json` |

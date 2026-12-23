@@ -1,0 +1,37 @@
+climate,band,margin_dB,product_unavail_%,convolution_unavail_%,stratified_MC_unavail_%
+Dubai (arid),300 GHz,1.0,0.89425,0.91606,0.91113
+Dubai (arid),300 GHz,2.0,0.66759,0.67868,0.67308
+Dubai (arid),300 GHz,3.0,0.56127,0.56801,0.56368
+Dubai (arid),300 GHz,4.0,0.48479,0.49032,0.48563
+Dubai (arid),300 GHz,5.0,0.4183,0.4234,0.42031
+Dubai (arid),300 GHz,6.0,0.35795,0.36269,0.35913
+Dubai (arid),300 GHz,7.0,0.30378,0.30808,0.30023
+Dubai (arid),300 GHz,8.0,0.25615,0.25996,0.25859
+Dubai (arid),300 GHz,9.0,0.21506,0.21836,0.22233
+Dubai (arid),300 GHz,10.0,0.18008,0.18291,0.17917
+Dubai (arid),300 GHz,11.0,0.15061,0.15301,0.15086
+Dubai (arid),300 GHz,12.0,0.12594,0.12796,0.12498
+Kuala Lumpur (trop),300 GHz,1.0,8.2966,8.6404,8.6334
+Kuala Lumpur (trop),300 GHz,2.0,4.7029,4.9103,4.9052
+Kuala Lumpur (trop),300 GHz,3.0,2.8251,2.934,2.9342
+Kuala Lumpur (trop),300 GHz,4.0,1.8237,1.8866,1.8903
+Kuala Lumpur (trop),300 GHz,5.0,1.2487,1.29,1.2941
+Kuala Lumpur (trop),300 GHz,6.0,0.89367,0.92409,0.92758
+Kuala Lumpur (trop),300 GHz,7.0,0.66096,0.68503,0.68345
+Kuala Lumpur (trop),300 GHz,8.0,0.50091,0.52074,0.52565
+Kuala Lumpur (trop),300 GHz,9.0,0.38661,0.40334,0.41321
+Kuala Lumpur (trop),300 GHz,10.0,0.30272,0.31687,0.319
+Kuala Lumpur (trop),300 GHz,11.0,0.23978,0.25172,0.25371
+Kuala Lumpur (trop),300 GHz,12.0,0.19163,0.20176,0.20219
+Frankfurt (temp),300 GHz,1.0,2.6574,2.8596,2.8522
+Frankfurt (temp),300 GHz,2.0,1.2499,1.3124,1.3108
+Frankfurt (temp),300 GHz,3.0,0.79001,0.81409,0.81226
+Frankfurt (temp),300 GHz,4.0,0.58696,0.60023,0.59793
+Frankfurt (temp),300 GHz,5.0,0.46837,0.47814,0.47742
+Frankfurt (temp),300 GHz,6.0,0.38426,0.39251,0.39032
+Frankfurt (temp),300 GHz,7.0,0.31836,0.32559,0.31891
+Frankfurt (temp),300 GHz,8.0,0.26458,0.27093,0.27035
+Frankfurt (temp),300 GHz,9.0,0.2201,0.2256,0.23029
+Frankfurt (temp),300 GHz,10.0,0.18318,0.1879,0.18516
+Frankfurt (temp),300 GHz,11.0,0.15256,0.15657,0.15503
+Frankfurt (temp),300 GHz,12.0,0.12719,0.13056,0.12812

@@ -1,4 +1,4 @@
-"""Numerical verification of M. Shehata's misalignment report (tasks 6.1-6.4).
+"""Numerical verification of the pointing-error expressions in Section IV-I.
 Gaussian beam, per-axis std sigma_z; aperture: diamond |x|+|y|<=a (diagonal horn) or disk radius a_c."""
 import numpy as np, json
 from scipy import integrate, special, stats
@@ -8,13 +8,13 @@ def dens(x, y, xc, yc): return np.exp(-((x - xc)**2 + (y - yc)**2) / (2 * sz**2)
 def num_diamond(a, xc, yc):   # integrate over |x|+|y|<=a
     f = lambda y, x: dens(x, y, xc, yc)
     return integrate.dblquad(f, -a, a, lambda x: -(a - abs(x)), lambda x: a - abs(x), epsabs=1e-13, epsrel=1e-10)[0]
-def exact_diamond(a, xc, yc):  # report eq. (3)
+def exact_diamond(a, xc, yc):  # erf-product form
     e = special.erf
     return 0.25 * (e((a - xc - yc) / (2 * sz)) - e((-a - xc - yc) / (2 * sz))) * (e((a + xc - yc) / (2 * sz)) - e((-a + xc - yc) / (2 * sz)))
 def num_disk(ac, xc, yc):
     f = lambda r, t: dens(r * np.cos(t), r * np.sin(t), xc, yc) * r
     return integrate.dblquad(f, 0, 2 * np.pi, 0, ac, epsabs=1e-13, epsrel=1e-10)[0]
-def exact_disk(ac, xc, yc):    # report eq. (11): noncentral chi-square CDF, 2 dof, nc = rc^2/sz^2
+def exact_disk(ac, xc, yc):    # noncentral chi-square CDF, 2 dof, nc = rc^2/sz^2
     rc2 = xc**2 + yc**2
     return stats.ncx2.cdf(ac**2 / sz**2, 2, rc2 / sz**2) if rc2 > 0 else stats.chi2.cdf(ac**2 / sz**2, 2)
 out = {}

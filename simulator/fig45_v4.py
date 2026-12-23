@@ -1,15 +1,17 @@
-"""Figs 4 and 5 (v3), patched engine.
-Fig 4: wind-coupled vs decoupled rain-sway at identical marginals and identical
-       sway; 16 paired seeds of 1e6 s each (the v2 figure used 12 x 6e4 s, about
-       one Dubai storm per seed, too few for rain-window statistics).
-Fig 5: beta-factor curves with time-series Monte-Carlo markers from explicitly
-       constructed common-cause and independent blockage processes.
-Usage: python3 fig45_v3.py OUT [quick|replot]   (replot: redraw from OUT/numbers_fig45.json)"""
-import sys, json, time, numpy as np
+"""Figs. 4 and 5.
+Fig. 4: wind-coupled vs control rain-sway runs with identical rain statistics and an
+        identical pointing trace in each pair; 64 pairs of 1e6 s for each beam
+        (256 elements: 0.40 deg narrow beam; 56 elements: 1.8 deg beam).
+Fig. 5: mixture-law curves (19) with time-series Monte-Carlo markers from explicitly
+        constructed common-cause and independent blockage processes.
+Outputs: numbers_fig45.json (Fig. 5 and the narrow beam), numbers_fig45_beam56.json (1.8 deg beam).
+Usage: python3 fig45_v4.py OUT [quick|replot]"""
+import os, sys, json, time, numpy as np
 from scipy import stats
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from subthz_composite import CompositeLink, LinkBudget, blockage_series
 OUT = sys.argv[1] if len(sys.argv) > 1 else "p1_out"
+os.makedirs(OUT, exist_ok=True)
 MODE = sys.argv[2] if len(sys.argv) > 2 else ""
 QUICK = MODE == "quick"; REPLOT = MODE == "replot"
 t0 = time.time(); NUM = {}
@@ -61,7 +63,7 @@ def fig4_stats(R):
     S["sway_only_outage_pct"] = 100 * R[:, 9].mean(); S["wet_hours_total"] = float(R[:, 8].sum())
     return S
 
-def plot_fig4(R, T4, SW):
+def plot_fig4(R, T4, SW, tag="", hpbw="0.40°"):
     S = fig4_stats(R); n = R.shape[0]; se = lambda x: x.std(ddof=1) / np.sqrt(n)
     fig, (axL, axR) = plt.subplots(1, 2, figsize=(10.5, 4.5), gridspec_kw=dict(width_ratios=[1, 1.4]))
     axL.bar([0, 1], [S["sway_c"], S["sway_d"]], 0.55, color=["#C00000", "#8FAADC"], edgecolor="k", lw=0.6,
@@ -80,10 +82,10 @@ def plot_fig4(R, T4, SW):
     axR.set_xlabel("Fade margin M (dB)"); axR.set_ylabel("Difference in outage (percentage points)")
     axR.set_title("Effect on availability depends on margin", fontsize=9.5)
     axR.legend(fontsize=7.5, loc="lower right"); axR.grid(alpha=0.3)
-    fig.suptitle(f"Synthetic wind-driven rain–sway coupling, 300 GHz, 700 m, Dubai scenario (σ_s = 0.12°, untracked; identical sway in each pair)\n"
+    fig.suptitle(f"Synthetic wind-driven rain–sway coupling, 300 GHz, 700 m, Dubai scenario, {hpbw} beam (σ_s = 0.12°, untracked; identical sway in each pair)\n"
                  f"{n} paired seeds × {T4/86400:.1f} days; {S['wet_hours_total']:.0f} h of rain in total", fontsize=9.5)
-    fig.tight_layout(); fig.savefig(f"{OUT}/fig_p1d_coupling.png", dpi=140); plt.close(fig)
-    with open(f"{OUT}/fig_p1d_coupling.csv", "w") as fh:
+    fig.tight_layout(); fig.savefig(f"{OUT}/fig_p1d_coupling{tag}.png", dpi=140); plt.close(fig)
+    with open(f"{OUT}/fig_p1d_coupling{tag}.csv", "w") as fh:
         fh.write("margin_dB,total_c_minus_d_pp_mean,ci95_pp,eventC_c_minus_d_pp,total_c_%,total_d_%,rain_added_c_%,rain_added_d_%\n")
         for j, M in enumerate(Ms):
             fh.write(f"{M},{m_[j]:.6f},{ci[j]:.6f},{dC[j]:.6f},{100*SW[:,j,0].mean():.6f},{100*SW[:,j,1].mean():.6f},"
@@ -97,6 +99,8 @@ if REPLOT:
     mc5 = {(float(k.split("_")[0]), float(k.split("_")[1])): v for k, v in J["fig5_mc"].items()}
     plot_fig5(mc5, J.get("fig5_n", 20_000_000))
     S = plot_fig4(np.array(J["fig4_rows"]), J["fig4"]["T_s"], np.array(J["fig4_sweep"]))
+    J = json.load(open(f"{OUT}/numbers_fig45_beam56.json"))
+    S = plot_fig4(np.array(J["fig4_rows"]), J["fig4"]["T_s"], np.array(J["fig4_sweep"]), "_beam56", "1.8°")
     log("replotted"); sys.exit(0)
 
 # ------------------------------------------------------------------ Fig 5
@@ -129,41 +133,45 @@ log(f"fig5 spot {NUM['fig5_spot_rho0.2_pb0.5']}")
 f4, d4, clim4 = 300e9, 700.0, "Dubai (arid)"
 s0 = CompositeLink(lb(), f4, d4, N_array=256, symrate_hz=2e9, climate=clim4,
                    enable_blockage=False, enable_sway=False, enable_rain=False).static_snr_db()
-kw4 = dict(N_array=256, symrate_hz=2e9, climate=clim4, mod_snr_req_db=s0 - 6.0, lam_bl=0.0, tau_bl=1.0,
-           sigma_sway_mdeg=120.0, tau_sway_s=6.0, jitter_var_m2=0.02, enable_blockage=False, enable_sway=True,
-           enable_rain=True, wind_coupling=True, rain_wind_gain=1.5, sway_wind_gain=2.5, tau_wind_s=900.0)
-NSEED = 4 if QUICK else 16; T4 = 2e5 if QUICK else 1e6
-rows = []; SWEEP = []
-for sd in range(NSEED):
-    L = CompositeLink(lb(), f4, d4, **kw4)
-    mc, cc = L.simulate(T_s=T4, dt=0.2, seed=3000 + sd, return_components=True)
-    md, cd = L.simulate(T_s=T4, dt=0.2, seed=3000 + sd, coupled_override=False, return_components=True)
-    assert np.array_equal(cc["gain_loss_db"], cd["gain_loss_db"])      # identical sway in the pair
-    msw = mc + cc["rain_db"]                                             # same link without rain
-    rc = cc["rain_db"] > 0.5; rd = cd["rain_db"] > 0.5
-    swc = float((-cc["gain_loss_db"][rc]).mean()); swd = float((-cd["gain_loss_db"][rd]).mean())
-    o_sw = float(np.mean(msw < 0))
-    oc = float(np.mean(mc < 0)); od = float(np.mean(md < 0))
-    ec = int(np.sum(np.diff((mc < 0).astype(int)) == 1)); ed = int(np.sum(np.diff((md < 0).astype(int)) == 1))
-    nst = float(np.mean(cc["rain_db"] > 0) * T4 / 3600.0)
-    rows.append((swc, swd, oc - o_sw, od - o_sw, ec, ed, oc, od, nst, o_sw))
-    # margin sweep on the same paired traces: total outage, rain-added outage,
-    # and the sub-threshold-sum event C = {S<=M, R<=M, S+R>M}
-    Sc, Rc, Rd = -cc["gain_loss_db"], cc["rain_db"], cd["rain_db"]
-    swp = []
-    for M in MSWEEP:
-        dM = M - 6.0
-        tc_ = np.mean(mc + dM < 0); td_ = np.mean(md + dM < 0); ts_ = np.mean(msw + dM < 0)
-        Cc = np.mean((Sc <= M) & (Rc <= M) & (Sc + Rc > M)); Cd = np.mean((Sc <= M) & (Rd <= M) & (Sc + Rd > M))
-        swp.append((tc_, td_, ts_, Cc, Cd))
-    SWEEP.append(swp)
-    log(f"fig4 seed {sd}: sway {swc:.2f}/{swd:.2f} dB, rain-added outage {100*(oc-o_sw):.4f}/{100*(od-o_sw):.4f} %, "
-        f"total {100*oc:.3f}/{100*od:.3f} %, episodes {ec}/{ed}, wet {nst:.1f} h")
-    del mc, cc, md, cd, msw
-R = np.array(rows, float); SW = np.array(SWEEP)        # seeds x margins x 5
-S = plot_fig4(R, T4, SW)
-NUM["fig4"] = dict(seeds=NSEED, T_s=T4, **S); NUM["fig4_rows"] = R.tolist()
-NUM["fig4_sweep_margins"] = MSWEEP; NUM["fig4_sweep"] = SW.tolist()
-log(f"fig4 {NUM['fig4']}")
-json.dump(NUM, open(f"{OUT}/numbers_fig45.json", "w"), indent=1, default=float)
+NSEED = 4 if QUICK else 64; T4 = 2e5 if QUICK else 1e6
+def run_fig4(nel):
+    """Paired runs for an array with nel elements per side; returns per-seed rows and the margin sweep."""
+    kw4 = dict(N_array=nel, symrate_hz=2e9, climate=clim4, mod_snr_req_db=s0 - 6.0, lam_bl=0.0, tau_bl=1.0,
+               sigma_sway_mdeg=120.0, tau_sway_s=6.0, jitter_var_m2=0.02, enable_blockage=False, enable_sway=True,
+               enable_rain=True, wind_coupling=True, rain_wind_gain=1.5, sway_wind_gain=2.5, tau_wind_s=900.0)
+    rows = []; SWEEP = []
+    for sd in range(NSEED):
+        L = CompositeLink(lb(), f4, d4, **kw4)
+        mc, cc = L.simulate(T_s=T4, dt=0.2, seed=3000 + sd, return_components=True)
+        md, cd = L.simulate(T_s=T4, dt=0.2, seed=3000 + sd, coupled_override=False, return_components=True)
+        assert np.array_equal(cc["gain_loss_db"], cd["gain_loss_db"])      # identical sway in the pair
+        msw = mc + cc["rain_db"]                                             # same link without rain
+        rc = cc["rain_db"] > 0.5; rd = cd["rain_db"] > 0.5
+        swc = float((-cc["gain_loss_db"][rc]).mean()); swd = float((-cd["gain_loss_db"][rd]).mean())
+        o_sw = float(np.mean(msw < 0))
+        oc = float(np.mean(mc < 0)); od = float(np.mean(md < 0))
+        ec = int(np.sum(np.diff((mc < 0).astype(int)) == 1)); ed = int(np.sum(np.diff((md < 0).astype(int)) == 1))
+        nst = float(np.mean(cc["rain_db"] > 0) * T4 / 3600.0)
+        rows.append((swc, swd, oc - o_sw, od - o_sw, ec, ed, oc, od, nst, o_sw))
+        # margin sweep on the same paired traces: total outage, rain-added outage,
+        # and the sub-threshold-sum event C = {S<=M, R<=M, S+R>M}
+        Sc, Rc, Rd = -cc["gain_loss_db"], cc["rain_db"], cd["rain_db"]
+        swp = []
+        for M in MSWEEP:
+            dM = M - 6.0
+            tc_ = np.mean(mc + dM < 0); td_ = np.mean(md + dM < 0); ts_ = np.mean(msw + dM < 0)
+            Cc = np.mean((Sc <= M) & (Rc <= M) & (Sc + Rc > M)); Cd = np.mean((Sc <= M) & (Rd <= M) & (Sc + Rd > M))
+            swp.append((tc_, td_, ts_, Cc, Cd))
+        SWEEP.append(swp)
+        log(f"fig4 {nel} elements, seed {sd}: sway {swc:.2f}/{swd:.2f} dB, rain-added outage {100*(oc-o_sw):.4f}/{100*(od-o_sw):.4f} %, "
+            f"total {100*oc:.3f}/{100*od:.3f} %, episodes {ec}/{ed}, wet {nst:.1f} h")
+        del mc, cc, md, cd, msw
+    return np.array(rows, float), np.array(SWEEP)        # seeds x 10, seeds x margins x 5
+for nel, tag, hpbw in ((256, "", "0.40°"), (56, "_beam56", "1.8°")):
+    R, SW = run_fig4(nel); S = plot_fig4(R, T4, SW, tag, hpbw)
+    N4 = dict(NUM) if nel == 256 else {}
+    N4["fig4"] = dict(seeds=NSEED, T_s=T4, elements=nel, **S); N4["fig4_rows"] = R.tolist()
+    N4["fig4_sweep_margins"] = MSWEEP; N4["fig4_sweep"] = SW.tolist()
+    log(f"fig4 {hpbw} beam: {N4['fig4']}")
+    json.dump(N4, open(f"{OUT}/numbers_fig45{tag}.json", "w"), indent=1, default=float)
 log("done")

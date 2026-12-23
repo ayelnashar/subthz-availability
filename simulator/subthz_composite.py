@@ -1,21 +1,20 @@
 """
 subthz_composite.py
 ===================================================================
-Proposal 1 core: composite time-series availability engine for fixed
+Composite time-series availability engine for fixed
 point-to-point sub-THz links.
 
-Couples three impairments on a SHARED clock so their interactions are
-*observed*, not assumed:
+Combines three impairments on one clock:
 
   (1) Dynamic blockage      -- alternating renewal (free/blocked) process
   (2) Antenna misalignment  -- fast Gaussian jitter + slow correlated
                                tower-sway (AR(1)/OU) angular process
-  (3) Atmospheric fade      -- gaseous (ITU-R P.676, from v4) + rain fade
+  (3) Atmospheric fade      -- gaseous (ITU-R P.676) + rain fade
                                driven by an ITU-R P.837/P.530-style
                                time-correlated rain-rate series
 
-The engine reuses the v4 physics unchanged (FSPL, P.676 line-by-line,
-ULA array factor, LinkBudget). It exposes:
+The module holds the link physics (FSPL, P.676 line-by-line, array factor,
+LinkBudget) and exposes:
 
   CompositeLink.simulate()          -> time series of instantaneous SNR/margin
   CompositeLink.availability()      -> fraction of time margin >= 0
@@ -24,15 +23,13 @@ ULA array factor, LinkBudget). It exposes:
 Validation limits (see __main__):
   * all impairments OFF   -> availability = 1 if static SNR margin > 0 else 0
   * Bernoulli blockage    -> long-run blocked fraction = p_block = lam*tau/(1+lam*tau)
-  * rain OFF, gas ON       -> matches v4 LinkBudget.snr_db exactly
+  * rain OFF, gas ON       -> matches LinkBudget.snr_db exactly
 """
 
 import numpy as np
 
 # ------------------------------------------------------------------
-# v4 physics (re-implemented identically here so this module is
-# self-contained; signatures/behaviour match SubTHz_Simulator_v4).
-# In the notebook these are imported from the existing cells instead.
+# Link physics
 # ------------------------------------------------------------------
 C0 = 299_792_458.0
 KB = 1.380_649e-23
@@ -49,8 +46,7 @@ def fspl_scalar(f_hz, d_m):
 # Transcribed from the tables distributed with ITU-Rpy 0.4.0 (P.676-12) and
 # cross-checked against its implementation: at p = 1013.25 hPa (dry),
 # T = 288.15 K and rho = 7.5 g/m^3 the model returns 0.923189, 2.486814 and
-# 5.247089 dB/km at 140, 220 and 300 GHz. v3 used a reduced 41/11-line model
-# with a separate water continuum, which read 12-31 % low.
+# 5.247089 dB/km at 140, 220 and 300 GHz.
 _O2_TAB = np.array([
     [50.474214, 0.975, 9.651, 6.69, 0.0, 2.566, 6.85],
     [50.987745, 2.529, 8.653, 7.17, 0.0, 2.246, 6.8],
@@ -174,7 +170,8 @@ def gaseous_attenuation_db_per_km(f_ghz, T_C=20.0, RH_percent=60.0, P_hPa=P_TOTA
 
 
 class ULA:
-    """Uniform linear array — array factor identical to v4."""
+    """Half-wave uniform linear array. Its factor is also the principal-plane pattern
+    of a square N x N array, whose aligned gain is pi N^2 (N = 56: 39.9 dBi)."""
     def __init__(self, N, fc_hz, d_spacing=None, steer_deg=0.0):
         self.N = N; self.fc = fc_hz
         lam_c = C0 / fc_hz
@@ -195,6 +192,12 @@ class ULA:
         Evaluated in chunks so long time series stay memory-bounded."""
         th = np.atleast_1d(np.asarray(theta_err_rad, dtype=float))
         out = np.empty(th.shape, dtype=float)
+        if self.steer == 0.0:                      # broadside: closed form of the geometric sum
+            x = np.pi * self.d * f_hz / C0 * np.sin(th); sx = np.sin(x)
+            ok = np.abs(sx) > 1e-9
+            af = np.ones_like(x); af[ok] = np.abs(np.sin(self.N * x[ok]) / (self.N * sx[ok]))
+            out = 20.0 * np.log10(af + 1e-12)
+            return out if np.ndim(theta_err_rad) else float(out[0])
         CH = 50_000
         for i in range(0, th.size, CH):
             af = self.array_factor(th[i:i+CH], f_hz)
@@ -203,7 +206,7 @@ class ULA:
 
 
 class LinkBudget:
-    """P2P link budget — matches v4."""
+    """P2P link budget."""
     def __init__(self, Pt_dbm=10.0, Gt_dbi=45.0, Gr_dbi=15.0,
                  B_hz=2.16e9, NF_db=10.0, T_C=20.0):
         self.Pt = Pt_dbm; self.Gt = Gt_dbi; self.Gr = Gr_dbi
@@ -223,12 +226,11 @@ class LinkBudget:
 
 
 # ==================================================================
-# NEW MODULE 1 — ITU-R P.837 / P.530 rain fade
+# ITU-R P.837 / P.530 rain fade
 # ==================================================================
 # ITU-R P.838-3 (03/2005), Eqs. (2)-(3) with Tables 1 and 3: k_H and alpha_H
 # regressions, valid 1-1000 GHz. Horizontal polarisation on a horizontal path.
 # At 140/220/300 GHz: k = 1.55829/1.64304/1.62858, alpha = 0.65323/0.63569/0.62965.
-# (v3 used an interpolated three-anchor approximation, about 20 % low in gamma_R.)
 _P838_KH = ([-5.33980, -0.35351, -0.23789, -0.94158], [-0.10008, 1.26970, 0.86036, 0.64552],
             [1.13098, 0.45400, 0.15354, 0.16817], -0.18961, 0.71147)
 _P838_AH = ([-0.14318, 0.29591, 0.32177, -5.37610, 16.1721], [1.82442, 0.77564, 0.63773, -0.96230, -3.29980],
@@ -297,9 +299,8 @@ def p530_annual_rain_exceedance_pct(d_km, R001, f_ghz, A_db, lat_deg):
     return 10 ** (0.5 * (lo + hi))
 
 
-# Rain-rate climate: SCENARIO INPUTS. R0.01 values are intended to represent
-# ITU-R P.837-8 site values; no map extraction (grid points, weights) is
-# included in this package, so they are treated as assumed inputs. Within-rain
+# Rain-rate climate: SCENARIO INPUTS. R0.01 values are bilinear interpolations of
+# the ITU-R P.837-8 annual map (19.793 / 99.342 / 28.021 mm/h), rounded. Within-rain
 # intensity uses a lognormal (Moupfouma-type) law per ITU-R P.837 practice;
 # the scale is set so the generated series reproduces the site R0.01 at the
 # 0.01% exceedance point BY CONSTRUCTION. p_rain (fraction of time raining)
@@ -315,7 +316,7 @@ RAIN_CLIMATE = {
 # Annual-mean surface temperature [deg C] and relative humidity [%] per site,
 # from station climate normals (Dubai Intl. 1991-2020: 28.5 C, 59 %; Kuala
 # Lumpur: about 27.5 C, 80 %; Frankfurt 1991-2020: 11.1 C, about 77 %).
-# Water-vapour density follows from (2): 16.5, 21.2 and 7.8 g/m^3. These are
+# Water-vapour density follows from (2): 16.6, 21.3 and 7.8 g/m^3. These are
 # representative values; site planning should use ITU-R P.836 maps.
 CLIMATE_MET = {
     "Dubai (arid)":        (28.5, 59.0),
@@ -343,7 +344,7 @@ def _lognormal_rain_sampler(u, R001, p_rain, sigma_ln=1.30):
 
 
 # ==================================================================
-# NEW MODULE 2 — time-correlated impairment processes
+# Time-correlated impairment processes
 # ==================================================================
 def blockage_series(n, dt, lam, tau, rng):
     """Alternating renewal (free/blocked) process, sampled EXACTLY on a time grid.
@@ -382,9 +383,8 @@ def sway_jitter_series(n, dt, sigma_fast_rad, sigma_sway_rad, tau_sway_s, rng):
     """Composite pointing-error angle [rad] time series.
 
     theta(t) = fast i.i.d. Gaussian (sigma_fast) + slow OU/AR(1) tower-sway
-    (stationary std sigma_sway, correlation time tau_sway). The slow term is
-    what makes sway persist near the misalignment margin for many steps,
-    which is the coupling the i.i.d. model in v4 cannot represent.
+    (stationary std sigma_sway, correlation time tau_sway). The slow term
+    makes sway persist over many time steps.
     """
     from scipy.signal import lfilter
     fast = rng.normal(0.0, sigma_fast_rad, n)
@@ -580,7 +580,7 @@ class CompositeLink:
                  enable_rain=True, tau_rain_s=600.0,
                  # switches for validation
                  enable_blockage=True, enable_sway=True,
-                 # wind coupling (Option B): shared storm driver for rain+sway
+                 # wind coupling: shared storm driver for rain+sway
                  wind_coupling=False, rain_wind_gain=1.5, sway_wind_gain=3.0,
                  mean_wind=6.0, sigma_wind=4.0, tau_wind_s=1800.0):
         self.lb = lb; self.f = f_hz; self.d = d_m; self.N = N_array
@@ -602,7 +602,7 @@ class CompositeLink:
         if sigma_fast_urad is not None:
             self.sigma_fast = sigma_fast_urad * 1e-6
         else:
-            self.sigma_fast = np.sqrt(jitter_var_m2) / d_m      # rad, as in v4
+            self.sigma_fast = np.sqrt(jitter_var_m2) / d_m      # rad
         self.sigma_sway = np.deg2rad(sigma_sway_mdeg / 1000.0)  # mdeg -> rad
         self.tau_sway = tau_sway_s
         # rain
@@ -646,7 +646,7 @@ class CompositeLink:
             blk = blockage_series(n, dt, self.lam_bl, self.tau_bl, rng)
             # Per-EVENT depth: obstructions vary from grazing to full. Depth is
             # lognormal with median block_excess_db and log-sigma block_sigma_ln
-            # (0 => constant depth, legacy behavior), constant within an event.
+            # (0 => constant depth), constant within an event.
             sig_ln = getattr(self, "block_sigma_ln", 0.6)
             if sig_ln > 0:
                 edges = np.diff(blk.astype(int), prepend=0)
@@ -722,7 +722,7 @@ class CompositeLink:
     # marginals on a fine dB grid. No rare-event sampling is involved, so
     # arid-climate rain (0.6% of time, ~1 storm/day) is represented exactly.
     # ------------------------------------------------------------------
-    def loss_pmfs(self, h=0.01, Lmax=90.0, K=200_000):
+    def loss_pmfs(self, h=0.001, Lmax=90.0, K=200_000):
         if self.wind_coupling:
             raise ValueError("independent-impairment statistics are invalid for a wind-coupled "
                              "link; use the chronological simulate() instead")
@@ -731,8 +731,8 @@ class CompositeLink:
         # Quantile nodes on a partition of (0,1): uniform in the body, log-spaced
         # in both tails down to 1e-13, so tail probabilities are resolved far
         # below 1/K (no staircase at 1e-6 levels). Each node carries its cell width.
-        tail = np.logspace(-13, -3, K // 4)
-        e = np.unique(np.concatenate(([0.0], tail, np.linspace(1e-3, 1 - 1e-3, K), 1 - tail[::-1], [1.0])))
+        tail = np.logspace(-13, -2, K // 4)
+        e = np.unique(np.concatenate(([0.0], tail, np.linspace(1e-2, 1 - 1e-2, K), 1 - tail[::-1], [1.0])))
         u = 0.5 * (e[1:] + e[:-1]); wu = np.diff(e)
         def hist(vals, w):
             idx = np.minimum(np.ceil(np.asarray(vals) / h - 1e-9).astype(np.int64), nb)   # nb = overflow
@@ -931,7 +931,6 @@ if __name__ == "__main__":
     print(f"  outage | JOINT (coupled)   : {o_joint:.4e}")
     ratio = o_joint / o_sum if o_sum > 0 else float('nan')
     print(f"  joint / sum ratio          : {ratio:.3f}")
-    print("  (ratio != 1 => impairments interact; this is the Proposal-1 claim)")
 
     # ---- Required-fade-margin design point ----
     print("\n" + "=" * 64)
