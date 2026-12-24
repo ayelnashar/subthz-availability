@@ -1,5 +1,7 @@
 # subthz-availability
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ayelnashar/subthz-availability/blob/main/notebook/P1_Availability_Simulator.ipynb)
+
 This repository holds the simulator, stored results and figure scripts for:
 
 A. Elnashar, M. Shehata, M. Alhaj, S. Muhaidat and M. Uysal, "Availability-Constrained Link Design for Fixed Sub-THz Backhaul: Joint Effects of Blockage, Misalignment, and Atmospheric Attenuation," submitted to *IEEE Open Journal of the Communications Society*.
@@ -17,14 +19,14 @@ Two pointing beams are used at the same 40 dBi gain:
 - **1.8° beam (main case):** 56 × 56 elements, 39.9 dBi;
 - **0.40° beam (narrow-beam case):** 256 elements in one plane, used in the wind test, Fig. 11 and Section IV-J.
 
-The link inputs are the stated scenario assumptions of the paper. The only measured data are the published 156 GHz rain statistics in `simulator/rain_measurements.py` (Zenodo, doi: 10.5281/zenodo.7816983, CC BY 4.0), used to test the rain model.
+The link inputs are the stated scenario assumptions of the paper. The only measured data are the published 156 GHz rain statistics in `simulator/rain_measurements.py` (Zenodo, doi: 10.5281/zenodo.7816983, CC BY 4.0), used to test the rain attenuation calculation.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `docs/index.html` | Sub-THz Link Designer: interactive browser tool, one self-contained page |
-| `notebook/P1_Availability_Simulator.ipynb` | Self-contained notebook (engine, validation, every figure and table, appendices). `QUICK = True` gives a reduced smoke-test run. |
+| `notebook/P1_Availability_Simulator.ipynb` | Notebook with all figures and tables of the paper, followed by the complete simulator (engine, validation, appendices). `QUICK = True` gives a short run with fewer samples. |
 | `simulator/subthz_composite.py` | Engine: link budget, ITU-R P.676 / P.838 / P.530 / P.837 terms, blockage, sway, rain and wind processes, validation checks (`__main__`) |
 | `simulator/figs_v7.py` | Figs. 1–3, 6 and 8–10, Tables 4 and 6, for either beam |
 | `simulator/throughput.py` | Fig. 7 and Table 5: gross rate versus distance for one stream, two polarizations and 4 × 4 line-of-sight MIMO |
@@ -71,7 +73,7 @@ python3 beam_checks.py ../out
 python3 rain_measurements.py ../out
 ```
 
-Or run `notebook/P1_Availability_Simulator.ipynb` top to bottom. The notebook is stored without outputs. The numbers in the paper come from the run recorded in `results/full_run_v8.log`.
+The notebook opens with Figures 1–11 and Tables 1–9 of the paper (Part 1). Part 2 is the complete simulator: it recalculates the results and draws the figures and tables from the new run. Use the "Open in Colab" button above to run it in the browser without installation. With `QUICK = True` the whole notebook takes about 10 minutes on two processor cores; the full run takes more than an hour. The numbers in the paper come from the run recorded in `results/full_run_v8.log`.
 
 Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 
