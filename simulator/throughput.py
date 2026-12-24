@@ -7,8 +7,9 @@ Blockage, pointing and rain losses are common to all streams, because the stream
                or 30 dB (assumed residual isolation with cross-polarization interference cancellation)
   4 x 4      : two polarizations x two antennas per end with spacing s = sqrt(lambda d / 2), where the 2 x 2
                line-of-sight channel is orthogonal and combining adds 3 dB per stream
-  rain depol.: optional; XPD = U - V log10(A) of ITU-R P.530-19 (108)-(110) at 30 GHz with the lower bound U0 = 9 dB,
-               reduced by 20 log10(f / 30 GHz). The Recommendation covers up to 35 GHz, so this is an extrapolation.
+  rain depol.: optional sensitivity check; the 30 GHz relation XPD = U - V log10(A) of ITU-R P.530-19 (108)-(110) with
+               U0 = 9 dB is applied to each rain fade, reduced by 20 log10(f / 30 GHz) and added as leakage power.
+               The Recommendation relates equal-probability statistics and scales between 4 and 30 GHz in (111).
 
 Usage: python3 throughput.py OUT"""
 import csv, json, os, sys

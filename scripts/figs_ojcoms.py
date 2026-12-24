@@ -110,7 +110,7 @@ fig, a2 = plt.subplots(figsize=(W, 2.5))          # single panel: the mechanism 
 d = 100 * (SW[:, :, 0] - SW[:, :, 1]); m_ = d.mean(0); ci = stats.t.ppf(0.975, n - 1) * d.std(0, ddof=1) / np.sqrt(n)
 dC = 100 * (SW[:, :, 3] - SW[:, :, 4]).mean(0)
 assert np.allclose(m_, J45["fig4"]["sweep_mean_pp"]) and np.allclose(dC, J45["fig4"]["sweep_eventC_pp"])
-J45w = json.load(open(f"{DATA}/numbers_fig45_beam56.json"))["fig4"]          # same 16 seeds, 56-element beam
+J45w = json.load(open(f"{DATA}/numbers_fig45_beam56.json"))["fig4"]          # same 64 seeds, 56-element beam
 c1 = a2.errorbar(Ms, m_, yerr=ci, fmt="o-", color="#C00000", capsize=2.5, ms=3.5, lw=1.1, elinewidth=0.7, label="0.40° beam: total outage")
 c2, = a2.plot(Ms, dC, "s--", color="#2E75B6", mfc="white", ms=3.5, lw=1.0, label="0.40° beam: Pr($C$)")
 c3 = a2.errorbar(Ms, J45w["sweep_mean_pp"], yerr=J45w["sweep_ci_pp"], fmt="^-.", color="#3B7D23", mfc="white", capsize=2.5, ms=3.5, lw=1.0, elinewidth=0.7, label="1.8° beam: total outage")

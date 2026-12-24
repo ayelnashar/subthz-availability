@@ -4,7 +4,7 @@ Usage: python3 figs_v7.py OUT [full|quick] [elements]
 Curves: exact stationary (annual) statistics, i.e. the distribution of the summed
 loss of the three independent impairments obtained by convolving their marginals.
 Markers: rain-stratified time-series Monte-Carlo (dry run + wet-conditioned run,
-weighted by the ITU-R P.837 wet fraction), with the exact blockage sampler.
+weighted by the assumed wet fraction), with the exact blockage sampler.
 Rain varies on a 600 s time scale, so a 2e5 s wet run holds only ~330
 independent storms. The wet-stratum rain samples are therefore drawn from a
 separate long rain-only run (4e6 samples at 60 s, ~4e5 storm correlation

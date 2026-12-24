@@ -30,7 +30,7 @@ The link inputs are the stated scenario assumptions of the paper. The only measu
 | `simulator/throughput.py` | Fig. 7 and Table 5: gross rate versus distance for one stream, two polarizations and 4 × 4 line-of-sight MIMO |
 | `simulator/fig45_v4.py` | Fig. 4 (paired wind-coupling experiment, 64 pairs per beam) and Fig. 5 (diversity) |
 | `simulator/beam_checks.py` | Beam gain and width, two-plane pointing, blockage-depth cap and BER penalty for both beams |
-| `simulator/rain_measurements.py` | Rain model against measured attenuation in Milan and Athens |
+| `simulator/rain_measurements.py` | Rain attenuation calculation against measured attenuation in Milan and Athens |
 | `simulator/fig11_v7.py` | Fig. 11 (closed-form BER vs bit-level Monte-Carlo) |
 | `simulator/verify_misalignment.py`, `simulator/regime.py` | Section IV-I checks: exact captured fraction and aperture regime |
 | `results/` | Stored full-run outputs used in the paper: `numbers_v8.json`, `numbers_fig45.json`, `numbers_fig45_beam56.json`, check JSON files, per-figure CSVs, `table_depth_sensitivity.csv`, run log `full_run_v8.log`. `results/narrow_beam/` holds the same outputs for the 0.40° beam |
@@ -47,7 +47,7 @@ It designs one fixed link from 90 to 350 GHz for any city or pair of coordinates
 `docs/index.html` also runs offline in any modern browser. The street map needs the published page. City values come from ITU-R P.837-8, P.1510 and P.2145. The ITU-R map files are not included; `R001.TXT` from ITU-R P.837-8 can be opened in the tool to read the rain rate at exact coordinates.
 
 ```bash
-node tests/check_browser.js       # browser model against the simulator (200 random links) and Tables 4 and 5
+node tests/check_browser.js       # browser model against the simulator (200 random links), Tables 4 and 5, and special cases
 python3 tests/make_reference.py   # rewrites the reference values with the Python simulator
 ```
 
@@ -95,7 +95,7 @@ Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
 | Section III-E gain, beamwidth and two-plane check | `beam_checks.json` |
 | Section IV-I checks | `misalignment_verification.json`, `aperture_regime.json` |
 | Section VI near-field check | `nearfield_sensitivity.json` |
-| Section III-H validation | `full_run_v8.log`, `rain_measurements.json` |
+| Section III-H validation | `full_run_v8.log`, `rain_measurements.json` (vertical polarization; the log holds the earlier comparison with horizontal polarization) |
 
 ## License
 
